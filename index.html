@@ -1236,10 +1236,10 @@ let team="",pvp=false,pv=[],rv=[],msg="",base=null,dance=0,acc={};
 window.pvpHit=(e,n)=>{if(n>0){window.fightAt=Date.now();acc[e.pvp]=(acc[e.pvp]||0)+n;sfx("punch")}};
 function snap(){if(!base)base=new WeakSet(S.children);const out=[],up=new Set([...sl,...fx,...parts].map(o=>o.m).concat(craters.map(c=>c.g))),skip=new Set(Object.values(others).flatMap(o=>[o.g,...o.fx.values()]));
 const M=new THREE.Matrix4(),W=new THREE.Matrix4(),v=new V(),k=new THREE.Quaternion(),z=new V();
-for(const c of [...S.children].reverse()){if(out.length>=400)break;if(base.has(c)||skip.has(c)||!c.visible)continue;const p=c.position,lift=up.has(c)?H(p.x,p.z):0;c.updateMatrixWorld(true);
-c.traverseVisible(m=>{const g=m.geometry,a=[].concat(m.material)[0];if(!g||!a||out.length>=400)return;const col=(a.color||a.uniforms?.color?.value||a.uniforms?.uColor?.value)?.getHex?.()??0xffffff;
-const add=(id,w)=>{const[t,pa]=shape(m,g);if(!t)return;w.decompose(v,k,z);v.y+=lift;out.push([id,t,pa,[...A(v),k.x,k.y,k.z,k.w,...A(z)].map(q),col,q(a.opacity),a.blending])};
-if(m.isInstancedMesh)for(let i=0;i<Math.min(m.count,60)&&out.length<400;i++){m.getMatrixAt(i,M);add(m.id+"_"+i,W.multiplyMatrices(m.matrixWorld,M))}else add(m.id,m.matrixWorld)})}return out}
+for(const c of [...S.children].reverse()){if(out.length>=60)break;if(base.has(c)||skip.has(c)||!c.visible)continue;const p=c.position,lift=up.has(c)?H(p.x,p.z):0;c.updateMatrixWorld(true);
+c.traverseVisible(m=>{const g=m.geometry,a=[].concat(m.material)[0];if(!g||!a||out.length>=60||a.map&&!m.isSprite)return;const col=(a.color||a.uniforms?.color?.value||a.uniforms?.uColor?.value)?.getHex?.()??0xffffff;
+const add=(id,w)=>{const[t,pa]=shape(m,g);if(!t||t=="Buffer"||t=="Line"||t=="Points")return;w.decompose(v,k,z);v.y+=lift;out.push([id,t,pa,[...A(v),k.x,k.y,k.z,k.w,...A(z)].map(q),col,q(a.opacity),a.blending])};
+if(m.isInstancedMesh)for(let i=0;i<Math.min(m.count,60)&&out.length<60;i++){m.getMatrixAt(i,M);add(m.id+"_"+i,W.multiplyMatrices(m.matrixWorld,M))}else add(m.id,m.matrixWorld)})}return out}
 function shape(m,g){if(m.isSprite)return["Sprite",[]];
 const pa=g.parameters;
 if(pa&&Object.keys(pa).length&&g.type!="BufferGeometry"&&!/Extrude|Shape|Lathe|Tube|Polyhedron/.test(g.type)){let flat=0;if(g.type.startsWith("Torus")){g.computeBoundingBox();const b=g.boundingBox;flat=b.max.y-b.min.y<b.max.z-b.min.z}return[("radiusTop" in pa?g.type.replace("Cone","Cylinder"):g.type)+(flat?"*":""),Object.values(pa)]}
@@ -1255,13 +1255,13 @@ function pack(){const names=new Map(Object.entries(P.j).map(([k,o])=>[o,k]));con
 const a=[].concat(o.material||[])[0];if((o.isMesh||(o.isSprite&&!a?.map)||o.isLine||o.isPoints)&&a){const[t,pa]=shape(o,o.geometry);if(t)n.m=[t,pa,a.color?a.color.getHex():0xffffff,q(a.opacity),a.blending,!a.isMeshBasicMaterial]}
 n.c=o.children.map(walk);return n};return walk(P)}
 function unpack(n,j,root){const o=(n.m&&make(...n.m))||new THREE.Group();const x=n.x;if(!root){o.position.set(x[0],x[1],x[2]);o.quaternion.set(x[3],x[4],x[5],x[6]);o.scale.set(x[7],x[8],x[9]);o.visible=n.v}if(n.n)o.name=n.n;if(n.j)j[n.j]=o;for(const c of n.c)o.add(unpack(c,j));return o}
-let skSig="",skAt=0;
+let skSig="",skAt=0,netN=0;
 function skin(){let count=0;P.traverseVisible(()=>count++);const sig=JSON.stringify([count,D.top,D.bottom,D.shirt,D.pants,D.hair,D.hairC,D.eyeC,D.eyeA,D.aura,D.race,D.wear,D.eq,D.own,D.forge,held,awake>0]);
-if(sig==skSig&&Date.now()-skAt<3000)return;skSig=sig;skAt=Date.now();return pack()}
+if(sig==skSig&&Date.now()-skAt<10000)return;skSig=sig;skAt=Date.now();return pack()}
 function ext(d){const o=others[d.id];if(!o)return;const seen=new Set();
-for(const[i,t,p,x,col,op,bl]of d.o||[]){let m=o.fx.get(i);if(!m){m=make(t,p,col,op,bl);if(!m)continue;o.fx.set(i,m);S.add(m)}seen.add(i);
+if(d.o){for(const[i,t,p,x,col,op,bl]of d.o){let m=o.fx.get(i);if(!m){m=make(t,p,col,op,bl);if(!m)continue;o.fx.set(i,m);S.add(m)}seen.add(i);
 m.position.set(x[0],x[1],x[2]);m.quaternion.set(x[3],x[4],x[5],x[6]);m.scale.set(x[7],x[8],x[9]);m.material.color.set(col);m.material.opacity=op}
-for(const[i,m]of o.fx)if(!seen.has(i)){S.remove(m);m.geometry?.dispose();m.material.dispose();o.fx.delete(i)}
+for(const[i,m]of o.fx)if(!seen.has(i)){S.remove(m);m.geometry?.dispose();m.material.dispose();o.fx.delete(i)}}
 o.bar.scale.x=Math.max(.01,d.hp||0);o.bar.material.color.set(d.pvp?0xff3b30:0x3ddc5a);
 if(d.c)say((d.n||"Bạn")+": "+d.c);
 for(const[id,n]of d.p||[])if(id==myId&&pvp&&!(team&&d.tm===team)&&!deadT&&shield<=0){window.fightAt=Date.now();{const m=Math.min(n*.3,maxHp()*.2);hp-=window.guard?guard(m):m}shk=.4;hud()}
@@ -1306,7 +1306,7 @@ if(![d.x,d.y,d.z,d.r].every(Number.isFinite))return;let o=others[d.id];
 if(!o){const g=human(0x3a86ff,0xffd6a5);label(g,String(d.n||"Bạn").slice(0,14),"#8ecaff");g.position.set(d.x,0,d.z);S.add(g);const base_=g.children.slice();o=others[d.id]={g,base_,v:null,ride:0,fx:new Map(),rt:0};const b=new THREE.Mesh(new THREE.BoxGeometry(1.6,.16,.1),new THREE.MeshBasicMaterial({color:0x3ddc5a}));b.position.y=4.3;g.add(b);o.bar=b}
 if(o.ride!==d.ride){if(o.v)o.g.remove(o.v);o.v=null;o.ride=d.ride;if(d.ride==1||d.ride==2){o.v=vm[d.ride].clone();o.v.position.set(0,0,0);o.v.rotation.set(0,0,0);o.v.visible=true;o.g.add(o.v)}}
 o.d=d;o.seen=Date.now();o.g.scale.setScalar(d.sc||1);
-if(d.sk){if(o.skin)o.g.remove(o.skin);const j={};o.skin=unpack(d.sk,j,1);o.skin.j=j;o.g.add(o.skin);o.base_.forEach(m=>m.visible=false)}}
+const ks=d.sk&&JSON.stringify(d.sk);if(d.sk&&ks!==o.ks){o.ks=ks;if(o.skin)o.g.remove(o.skin);const j={};o.skin=unpack(d.sk,j,1);o.skin.j=j;o.g.add(o.skin);o.base_.forEach(m=>m.visible=false)}}
 function wire(c){c.on("open",()=>{conns.push(c);skSig="";if(!isHost){clearTimeout(timer);info.textContent="Đã vào server "+c.peer.slice(PRE.length)}});
 c.on("data",d=>{if(isHost){if(!d||typeof d!="object")return;d.id=c.peer;conns.forEach(o=>{if(o!==c&&o.open)o.send(d)})}got(d)});
 c.on("close",()=>{conns=conns.filter(o=>o!==c);if(isHost){gone(c.peer);conns.forEach(o=>o.send({id:c.peer,bye:1}))}else if(peer)leave("Chủ server đã thoát")})}
@@ -1372,9 +1372,9 @@ btn("Rèn kiếm",()=>{const l=D.forge|0,c=2000*(l+1);if(!D.sword)return say("C�
 let slot=Date.now()/6e5|0;
 setInterval(()=>{const n=!!(Date.now()/3e5&1);if(n!==window.night){window.night=n;say(n?"Đêm xuống: vàng rơi gấp đôi":"Trời sáng")}
 const k=Date.now()/6e5|0;if(k!=slot){slot=k;const b=E.find(e=>e.z==4);if(b&&!isGuest()){if(b.dead)b.dead=.1;say("Boss thế giới Chúa Quỷ đã xuất hiện!")}}},1000);
-setInterval(()=>{window.net=conns.length>0;if(!peer||!conns.length)return;const p=P.position,d={id:myId,n:name.value,x:p.x,y:deadT?-20:p.y,z:p.z,r:P.rotation.y,race:D.race,ride,j:Object.fromEntries(Object.entries(P.j).map(([k,o])=>[k,[q(o.rotation.x),q(o.rotation.y),q(o.rotation.z)]])),h:hits,o:snap(),p:pv,v:rv,c:msg,pvp,tm:team,aw:awake>0,sk:skin(),sc:P.scale.x,hp:hp/maxHp(),dead:!!deadT};hits=[];pv=[];rv=[];msg="";
+setInterval(()=>{window.net=conns.length>0;if(!peer||!conns.length)return;const p=P.position,d={id:myId,n:name.value,x:p.x,y:deadT?-20:p.y,z:p.z,r:P.rotation.y,race:D.race,ride,j:Object.fromEntries(Object.entries(P.j).map(([k,o])=>[k,[q(o.rotation.x),q(o.rotation.y),q(o.rotation.z)]])),h:hits,o:++netN%3?undefined:snap(),p:pv,v:rv,c:msg,pvp,tm:team,aw:awake>0,sk:skin(),sc:P.scale.x,hp:hp/maxHp(),dead:!!deadT};hits=[];pv=[];rv=[];msg="";
 if(isHost)d.m=E.filter(e=>!e.pvp).map(e=>[q(e.g.position.x),q(e.g.position.z),q(e.g.rotation.y),Math.ceil(e.hp),e.dead,e.n|0]);
-conns.forEach(c=>{if(c.open)c.send(d)})},100);
+conns.forEach(c=>{if(c.open)c.send(c.dataChannel?.bufferedAmount>65536?{...d,o:undefined}:d)})},100);
 (function draw(){requestAnimationFrame(draw);const now=performance.now()/1000;for(const id in others){const o=others[id],d=o.d,g=o.g;
 const moving=Math.hypot(d.x-g.position.x,d.z-g.position.z)>.15,far=Math.hypot(d.x-g.position.x,d.z-g.position.z)>30,k=far?1:.2;
 g.position.x+=(d.x-g.position.x)*k;g.position.z+=(d.z-g.position.z)*k;g.position.y=d.y+H(g.position.x,g.position.z);g.rotation.y=d.r;
