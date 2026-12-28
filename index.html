@@ -255,10 +255,10 @@ const hb=box(P.j.eL,.45,.55,.14,0xffe066,0,-.5,.2);
 const zoneOf=(x,z)=>{let b=0,d=1e9;PITS.forEach((a,i)=>a.forEach(q=>{const r=Math.hypot(x-q[0],z-q[1]);if(r<d){d=r;b=i}}));return b};
 let msgT=0;function say(t){$("msg").textContent=t;msgT=2}
 function hud(){$("hud").innerHTML=`<div class="sb"><i style="width:${Math.max(0,hp/maxHp()*100)}%;background:#2f9e28"></i><span>Máu ${Math.ceil(hp)}/${Math.round(maxHp())}</span></div>${D.race>=0?`<div class="sb" id="rg" style="pointer-events:auto"><i id="rgi" style="width:${rage}%;background:${rage>=100?"#ff9f1c":"#7b2cbf"}"></i><span>${awake>0?"Thức tỉnh · Nộ "+Math.floor(rage)+"%":rage>=100?"⚡ Chạm để thức tỉnh":"Nộ "+Math.floor(rage)+"%"}</span></div>`:""}<div class="sb"><i id="enb" style="width:${en/maxEn()*100}%;background:#1d7fd1"></i><span>Năng lượng <b id="ent">${Math.floor(en)}</b>/${maxEn()}</span></div>`;
-$("lv").innerHTML=`<b class="money">$${D.gold}</b><br>Lv. ${D.lv}<div class="bar"><i style="width:${D.lv>=MAX?100:D.xp/need()*100}%;background:#c44dff"></i></div>${D.lv>=MAX?"CẤP TỐI ĐA":D.xp+"/"+need()+" XP"}`;
+$("lv").innerHTML=`<b class="money">${D.gold}đ</b><br>Lv. ${D.lv}<div class="bar"><i style="width:${D.lv>=MAX?100:D.xp/need()*100}%;background:#c44dff"></i></div>${D.lv>=MAX?"CẤP TỐI ĐA":D.xp+"/"+need()+" XP"}`;
 const z=Z[zone],q=D.q;$("quest").innerHTML=`${z[0]} (Lv ${z[4]}+)<br>${q?`Hạ ${Z[q.z]?.[3]||"quái"} ${q.n}/${q.need}`:"Chưa nhận nhiệm vụ"}<br>Trang sách: ${D.pg}`}
 const ST=[["str","Cận chiến","#ff7b7b"],["vit","Phòng thủ","#6ea8ff"],["mag","Sách phép","#d08cff"]];
-function menu(){const c=300*(D.fist+1);$("menu").innerHTML=hd("CHỈ SỐ · "+race()[0])+ST.map(([k,n,col])=>`<div class="st"><b style="color:${col}">${n}</b><span>${D[k]}/${MAX}</span><button data-s="${k}" ${D.pts&&D[k]<MAX?"":"disabled"}>${D[k]<MAX?"+":"MAX"}</button></div>`).join("")+`<div class="st"><b>Điểm còn: ${D.pts}</b><button class="rf" data-r="1">Hoàn điểm</button></div><button data-f="1" ${D.gold<c?"disabled":""}>Luyện vũ khí cấp ${D.fist+1}: $${c}</button>`}
+function menu(){const c=300*(D.fist+1);$("menu").innerHTML=hd("CHỈ SỐ · "+race()[0])+ST.map(([k,n,col])=>`<div class="st"><b style="color:${col}">${n}</b><span>${D[k]}/${MAX}</span><button data-s="${k}" ${D.pts&&D[k]<MAX?"":"disabled"}>${D[k]<MAX?"+":"MAX"}</button></div>`).join("")+`<div class="st"><b>Điểm còn: ${D.pts}</b><button class="rf" data-r="1">Hoàn điểm</button></div><button data-f="1" ${D.gold<c?"disabled":""}>Luyện vũ khí cấp ${D.fist+1}: ${c}đ</button>`}
 $("menuBtn").onclick=()=>{menu();pop("menu",1)};
 $("menu").onclick=e=>{const d=e.target.dataset;if(d.c)return pop("menu",0);
 if(d.r){for(const [k] of ST){D.pts+=D[k]-1;D[k]=1}hp=Math.min(hp,maxHp())}if(d.s&&D.pts&&D[d.s]<MAX){D[d.s]++;D.pts--}if(d.f&&D.gold>=300*(D.fist+1)){D.gold-=300*(D.fist+1);D.fist++}menu();hud();save()};
@@ -378,12 +378,12 @@ function hit(e,n,rm){if(e.pvp){showDmg(e,n*.3);window.pvpHit(e,n);return}if(e.de
 if(e.hp>0)return;e.dead=e.z==4||e.vb?60:8;e.angry=0;e.vy=null;e.g.visible=false;burst(e.g.position,z[2]==0?0x8d5524:0x9d0208,18);if(window.net&&!e.mine)return;e.mine=0;deadAnim(e);window.onKill&&window.onKill(e.z);if(e.z==4&&window.dropWp)window.dropWp(e);let done="";
 let xp=Math.floor(z[5]*(z[8]||.17)),gold=z[4]*8;
 D.pg+=e.z==4?10:1;const q=D.q;if(q&&e.z==q.z&&++q.n>=q.need){const k=q.need>5?2:1;xp+=Math.floor(z[5]*.7*k);gold+=z[4]*40*k;D.pg+=3*k;D.q=null;done="Xong nhiệm vụ! Hãy sang khu tiếp theo. "}
-if(D.race==0)xp=Math.floor(xp*(awake>0?2:1.15));D.xp+=xp;if(window.night){D.gold+=gold}D.gold+=gold;window.killFx&&window.killFx(e.nm||z[3],xp,gold,e.z==4);say(`${done}Đã hạ ${e.nm||z[3]}: +${xp} EXP, +${gold} vàng`);
+if(D.race==0)xp=Math.floor(xp*(awake>0?2:1.15));D.xp+=xp;if(window.night){D.gold+=gold}D.gold+=gold;window.killFx&&window.killFx(e.nm||z[3],xp,gold,e.z==4);say(`${done}Đã hạ ${e.nm||z[3]}: +${xp} EXP, +${gold}đ`);
 while(D.lv<MAX&&D.xp>=need()){D.xp-=need();D.lv++;D.pts+=3;hp=maxHp();sfx("lvup");window.lvFx&&window.lvFx();say("Lên level "+D.lv+"! +3 điểm")}
 if(D.lv>=MAX)D.xp=0;if(e.z==4)say(`Bạn đã hạ ${e.nm}! +${xp} EXP`);save()}
 
 // tên, độ hiếm, màu, giá, mô tả, tên 3 chiêu, hệ số sát thương
-const BOOKS=[["Sách Ánh Sáng","Thường","#ffe066",100,"Chạm để chém sáng; Mưa ánh sáng hồi 35% máu",["Laser sáng","Mưa ánh sáng","Thần tốc","Trụ mặt trời"],1],
+const BOOKS=[["Sách Ánh Sáng","Thường","#ffe066",20000,"Chạm để chém sáng; Mưa ánh sáng hồi 35% máu",["Laser sáng","Mưa ánh sáng","Thần tốc","Trụ mặt trời"],1],
 ["Sách Lửa","Hiếm","#ff6b35",400,"Sát thương cao hơn 40%",["Cầu lửa","Vòng lửa","Thiên thạch"],1.4],
 ["Sách Băng","Rất hiếm","#6ee7ff",900,"Đóng băng quái 3 giây",["Ba mũi băng","Đóng băng","Gai băng"],1.5],
 ["Sách Sấm Sét","Huyền thoại","#b388ff",2000,"Hồi chiêu nhanh gần gấp đôi",["Sét lan","Lướt điện","Thiên lôi"],1.8],
@@ -394,14 +394,14 @@ let sel=0;
 const pop=(id,on)=>{for(const k of ["menu","qm","bm"])$(k).classList.toggle("on",k==id&&!!on);$("bg").classList.toggle("on",!!on);if(on)$(id).scrollTop=0;sfx("tick")};
 const hd=t=>`<div class="hd"><b>${t}</b><button data-c="1">✕</button></div>`;
 $("bg").onclick=()=>pop("",0);$("tog").onclick=()=>{$("tog").textContent=$("side").classList.contains("min")?"Ẩn":"Hiện";$("side").classList.toggle("min");sfx("tick")};
-function qmenu(){const z=Z[zone],q=D.q,list=zone==4?[1]:[5,10];$("qm").innerHTML=hd(`Nhiệm vụ ở ${z[0]}`)+(q?`<p>Đang làm: hạ ${Z[q.z]?.[3]||"quái"} ${q.n}/${q.need}</p><button data-a="0">Bỏ nhiệm vụ</button>`:list.map(n=>`<button data-a="${n}">Hạ ${n} ${z[3]}, thưởng ${z[4]*40*(n>5?2:1)} vàng và ${n>5?6:3} trang sách</button>`).join(""))}
+function qmenu(){const z=Z[zone],q=D.q,list=zone==4?[1]:[5,10];$("qm").innerHTML=hd(`Nhiệm vụ ở ${z[0]}`)+(q?`<p>Đang làm: hạ ${Z[q.z]?.[3]||"quái"} ${q.n}/${q.need}</p><button data-a="0">Bỏ nhiệm vụ</button>`:list.map(n=>`<button data-a="${n}">Hạ ${n} ${z[3]}, thưởng ${z[4]*40*(n>5?2:1)}đ và ${n>5?6:3} trang sách</button>`).join(""))}
 const book=(c,col="#fff3b0")=>`<svg class="${c}" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 7q7-4 14 1 7-5 14-1v19q-7-3-14 1-7-4-14-1z" fill="${col}" stroke="#fca311" stroke-width="2"/><path d="M16 8v19M6 12l6 1M6 17l6 1M26 12l-6 1M26 17l-6 1" stroke="#b7791f" stroke-width="1.5"/></svg>`;
 function bmenu(){const has=i=>D.books[i]!==undefined,at=near==seller,[n,r,col,price,desc,sk]=BOOKS[sel],l=D.books[sel]||0;
-$("bm").innerHTML=hd(book("ico",col)+(at?"Tiệm sách của ông Minh":"Túi sách"))+`<p>Vàng: ${D.gold} · Trang sách: ${D.pg}</p><div class="shop"><div class="list">`+
-BOOKS.map(([n,r,c,p],i)=>`<button class="row ${i==sel?"sel":""}" data-s="${i}" style="border-color:${c}">${book("ico",c)}<span><b style="color:${c}">${n}</b><br>${has(i)?(i==D.use?"Đang dùng":"Đã có"):p+" vàng"}</span></button>`).join("")+
+$("bm").innerHTML=hd(book("ico",col)+(at?"Tiệm sách của ông Minh":"Túi sách"))+`<p>Tiền: ${D.gold}đ · Trang sách: ${D.pg}</p><div class="shop"><div class="list">`+
+BOOKS.map(([n,r,c,p],i)=>`<button class="row ${i==sel?"sel":""}" data-s="${i}" style="border-color:${c}">${book("ico",c)}<span><b style="color:${c}">${n}</b><br>${has(i)?(i==D.use?"Đang dùng":"Đã có"):p+"đ"}</span></button>`).join("")+
 `</div><div class="info">${book("big",col)}<b style="color:${col}">${n}</b><br>${r}. ${desc}.`+
 (has(sel)?(sel!=D.use?`<button class="buy" data-u="1">Dùng sách này</button>`:sk.map((t,i)=>`<button data-l="${i}" ${i!=l||D.pg<COST[i]?"disabled":""}>${t}: ${i<l?"đã học":COST[i]+" trang"}</button>`).join("")):
-`<p>Chiêu: ${sk.join(", ")}</p><button class="buy" data-b="1" ${!at||D.gold<price?"disabled":""}>${at?`Mua ${price} vàng`:"Gặp ông Minh để mua"}</button>`)+`</div></div>`;
+`<p>Chiêu: ${sk.join(", ")}</p><button class="buy" data-b="1" ${!at||D.gold<price?"disabled":""}>${at?`Mua ${price}đ`:"Gặp ông Minh để mua"}</button>`)+`</div></div>`;
 const no=!Object.keys(D.books).length;$("slot2").disabled=no;$("slot2").innerHTML=no?"Trống":book("ico",cur()[2])+"<br>"+cur()[0].slice(5);cur()[5].forEach((t,i)=>$("l"+i).hidden=i>=learned())}
 $("bBtn").onclick=()=>{sel=D.use;bmenu();pop("bm",1)};
 $("qm").onclick=e=>{const d=e.target.dataset;if(d.c)return pop("qm",0);if(d.v){const k=+d.v;if(D.veh[k]||D.gold<VEH[k][1])return;D.gold-=VEH[k][1];D.veh[k]=1;park(k,...HOME[k]);sfx("win");say(k==1?"Thuyền đậu ngoài biển phía bắc làng":"Máy bay đang đậu ở thị trấn");vmenu();hud();save();return}if(d.a===undefined)return;const n=+d.a;D.q=n?{z:zone,n:0,need:n}:null;if(n){say("Đã nhận nhiệm vụ");pop("qm",0)}else qmenu();hud();save()};
@@ -438,12 +438,12 @@ else if(k==12){for(const d of [-.4,0,.4])beam(p.x+Math.sin(a+d)*3,1.6,p.z+Math.c
 else if(k==13){if(tg){const q=tg.g.position;burst(p,col,15);if(land(q.x,q.z-1.6))p.set(q.x,0,q.z-1.6);P.rotation.y=0;burst(p,col,15);zap(tg,dmg()*8)}}
 else{const c=ahead(9);alive(20).forEach(e=>{if(e.z!=4&&e.g.position.distanceTo(c)<14){e.g.position.x=c.x+Math.random()*2-1;e.g.position.z=c.z+Math.random()*2-1}});burst(c,0x240046,40);area(c,5,7)}}
 // phương tiện: 1 thuyền, 2 máy bay
-const VEH=[null,["Thuyền",50,"⛵"],["Máy bay",500,"✈️"]],vm=[null,new THREE.Group(),new THREE.Group()];
+const VEH=[null,["Thuyền",15000,"⛵"],["Máy bay",40000,"✈️"]],vm=[null,new THREE.Group(),new THREE.Group()];
 box(vm[1],2.4,.7,4.6,0x8d5524,0,-.2);box(vm[1],.2,3,.2,0x5c3a21,0,1.5,1);box(vm[1],1.8,1.4,.1,0xffffff,0,2.2,1.1);
 box(vm[2],1.4,1,5,0xe63946,0,-.4);box(vm[2],8,.2,1.4,0xf1faee,0,-.2,.3);box(vm[2],3,.2,.9,0xf1faee,0,.1,-2.3);box(vm[2],.2,1.4,.9,0xe63946,0,.6,-2.3);
 for(const g of [vm[1],vm[2]]){g.visible=false;S.add(g)}
 const dealer=makeNpc("Chú Tư (bán phương tiện)","#ff9f1c",0xbc4749,TOWN[0]-4,TOWN[1]);
-function vmenu(){$("qm").innerHTML=hd("Sân bay")+`<p>Vàng: ${D.gold}</p>`+[1,2].map(k=>`<button data-v="${k}" ${D.veh[k]||D.gold<VEH[k][1]?"disabled":""}>${VEH[k][2]} ${VEH[k][0]}: ${D.veh[k]?"đã có":VEH[k][1]+" vàng"}</button>`).join("")}
+function vmenu(){$("qm").innerHTML=hd("Sân bay")+`<p>Tiền: ${D.gold}đ</p>`+[1,2].map(k=>`<button data-v="${k}" ${D.veh[k]||D.gold<VEH[k][1]?"disabled":""}>${VEH[k][2]} ${VEH[k][0]}: ${D.veh[k]?"đã có":VEH[k][1]+"đ"}</button>`).join("")}
 const HOME={1:[36.5,0],2:[TOWN[0],TOWN[1]+10]};
 function park(k,x,z){D.vp[k]=[x,z];vm[k].position.set(x,k==1?-.9:H(x,z)+.9,z);vm[k].visible=!!D.veh[k]}
 for(const k of [1,2])if(D.veh[k])park(k,...(D.vp[k]||HOME[k]));
@@ -830,7 +830,7 @@ if(r==4||r==5)add(n,new THREE.ConeGeometry(.09,.5,6),r==4?0x9d0208:0xffd60a,d*.2
 if(r==3||r==5)add(c,new THREE.BoxGeometry(1.1,.45,.08),r==3?0xffffff:0x9d0208,d*.75,.75,-.35,d*.5)}
 if(r==3)add(n,new THREE.TorusGeometry(.3,.05,6,20).rotateX(Math.PI/2),0xffd60a,0,1,0)}
 function startUI(){const r=RC[D.race];$("rn").textContent=r?r[0]:"Chưa có";$("rd").textContent=r?r[2]:"Quay để nhận tộc";
-$("spin").textContent=D.spins?`Quay tộc (còn ${D.spins} lượt)`:"Quay tộc (500 vàng)";$("spin").disabled=rolling||(!D.spins&&D.gold<500);$("play").disabled=rolling||!r}
+$("spin").textContent=D.spins?`Quay tộc (còn ${D.spins} lượt)`:"Quay tộc (500đ)";$("spin").disabled=rolling||(!D.spins&&D.gold<500);$("play").disabled=rolling||!r}
 $("spin").onclick=()=>{if(rolling)return;if(D.spins)D.spins--;else if(D.gold>=500)D.gold-=500;else return;
 let x=Math.random()*100,res=0;while(res<RC.length-1&&(x-=RC[res][1])>=0)res++;
 D.race=res;save();rolling=true;startUI();let i=0,tm;
@@ -1129,8 +1129,8 @@ const near=(r=30)=>live(P.position,r).sort((a,b)=>a.g.position.distanceTo(P.posi
 const target=d=>{const e=near();return e?at(e.g.position.x,e.g.position.z):ahead(d)};
 let pow=null;D.pown=D.pown||{};
 const SHOP={"Lưỡi Hái":[20,5000],"Cung":[30,8000],"Găng Đấm":[40,12000],"Sách Gió":[50,20000],"Sách Trọng Lực":[65,35000],"Sách Thời Gian":[80,60000],"Thú":[10,3000]};
-const buy=n=>{if(D.pown[n])return true;const[lv,g]=SHOP[n];if(D.lv<lv||D.gold<g){say("Cần Lv "+lv+" và "+g+" vàng");return false}D.gold-=g;D.pown[n]=1;sfx("win");save();hud();return true};
-const tag=n=>D.pown[n]?"":" · 🔒 Lv "+SHOP[n][0]+" · $"+SHOP[n][1];
+const buy=n=>{if(D.pown[n])return true;const[lv,g]=SHOP[n];if(D.lv<lv||D.gold<g){say("Cần Lv "+lv+" và "+g+"đ");return false}D.gold-=g;D.pown[n]=1;sfx("win");save();hud();return true};
+const tag=n=>D.pown[n]?"":" · 🔒 Lv "+SHOP[n][0]+" · "+SHOP[n][1]+"đ";
 const up=()=>1+.2*(D.wup[pow]||0);
 const area=(c,r,m,col)=>{ring(c,r,col);for(const e of live(c,r))hit(e,dmg()*m*up());burst(c,col,8)};
 const every=(n,gap,fn)=>tasks.push({n,gap,fn,i:0,t:0});
@@ -1285,9 +1285,9 @@ side("Đội",()=>{if(!conns.length&&!isHost)return say("Hãy tạo hoặc vào 
 side("Chat",()=>chat.style.display="flex");
 for(const t of["Cứu mình!","Đánh boss đi","Đi theo mình","Solo không?","💃 Nhảy","Đóng"])btn(t,()=>{chat.style.display="none";if(t=="Đóng")return;if(t[0]!="C"&&t.includes("Nhảy"))dance=Date.now()+4000;msg=t;say("Bạn: "+t)},chat);
 const daily=()=>{const day=new Date().toDateString();if(D.day!=day){D.day=day;D.dk=0;D.db=0}};
-window.onKill=z=>{daily();if(z==4){if(!D.db){D.db=1;D.gold+=3000;D.pg+=10;say("Nhiệm vụ ngày: hạ boss, +$3000")}}else if(++D.dk==30){D.gold+=2000;D.pg+=5;say("Nhiệm vụ ngày: hạ 30 quái, +$2000")}};
+window.onKill=z=>{daily();if(z==4){if(!D.db){D.db=1;D.gold+=3000;D.pg+=10;say("Nhiệm vụ ngày: hạ boss, +3000đ")}}else if(++D.dk==30){D.gold+=2000;D.pg+=5;say("Nhiệm vụ ngày: hạ 30 quái, +2000đ")}};
 side("Nhiệm vụ ngày",()=>{daily();say(`Quái ${Math.min(D.dk,30)}/30 · Boss ${D.db}/1`)});
-let fishing=0;side("Câu cá",()=>{if(ride!=1)return say("Hãy lên thuyền để câu cá");if(fishing)return;fishing=1;say("Đang chờ cá cắn câu...");setTimeout(()=>{fishing=0;if(ride!=1)return;const g=50+Math.random()*350|0;D.gold+=g;say("Câu được cá, bán được $"+g);save();hud()},4000)});
+let fishing=0;side("Câu cá",()=>{if(ride!=1)return say("Hãy lên thuyền để câu cá");if(fishing)return;fishing=1;say("Đang chờ cá cắn câu...");setTimeout(()=>{fishing=0;if(ride!=1)return;const g=50+Math.random()*350|0;D.gold+=g;say("Câu được cá, bán được "+g+"đ");save();hud()},4000)});
 let hold=0;setInterval(()=>{let near=null;for(const id in others){const d=others[id].d;if(d.dead&&!deadT&&Math.hypot(d.x-P.position.x,d.z-P.position.z)<4)near=id}if(!near){hold=0;return}if(++hold>=3){rv.push(near);hold=0;say("Đã cứu đồng đội")}else say("Đang cứu... "+hold+"/3")},1000);
 window.sendHit=(e,n)=>{if(!isGuest())return false;hits.push([E.indexOf(e),n]);sfx("punch");return true};
 window.tgt=g=>{let best=P.position,m=deadT?1e9:Math.hypot(best.x-g.position.x,best.z-g.position.z);if(isHost)for(const i in others){const d=others[i].d,l=Math.hypot(d.x-g.position.x,d.z-g.position.z);if(d.y>-10&&l<m){m=l;best=new V(d.x,g.position.y,d.z)}}return best};
@@ -1362,13 +1362,28 @@ home=function(){if(window.wantSv&&window.account?.in){window.wantSv=0;return onl
 const row=el("div","display:flex;gap:14px;width:min(520px,100%)",m);
 card("OFFLINE","Chơi một mình, chọn tộc","linear-gradient(#1b2c46,#4a6a7a)",done,row);
 const on=card("ONLINE",window.khach?"Cần đăng nhập":"Chơi cùng người khác","linear-gradient(#10182c,#6b4a3a)",online,row);
-if(window.khach){on.disabled=true}};
+if(window.khach){on.disabled=true}
+// ảnh cho 2 ô + hiệu ứng phóng to thu nhỏ khi ấn
+const hero=(x,y,k,c)=>`<g transform='translate(${x} ${y}) scale(${k})'><path d='M-13 4L-22 44L22 44L13 4Z' fill='${c}'/><rect x='-10' y='4' width='20' height='28' rx='4' fill='#1d2233'/><circle cy='-8' r='11' fill='#e9c29a'/><path d='M-12-9Q0-28 12-9Z' fill='${c}'/><path d='M-9 32V54M9 32V54' stroke='#1d2233' stroke-width='8'/><path d='M14 20L36-24' stroke='#eaf6ff' stroke-width='5'/><path d='M9 13L23 20' stroke='#e8b73a' stroke-width='5'/></g>`;
+const art=(sky,body)=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 240'><rect width='200' height='240' fill='${sky}'/>${body}</svg>`)}")`;
+const pics=[
+art("#27496d",`<circle cx='150' cy='45' r='24' fill='#fff3c4'/><path d='M0 160L60 80L110 150L150 100L200 165V240H0Z' fill='#1b3350'/><path d='M0 175Q100 145 200 175V240H0Z' fill='#2f6b4f'/>${hero(96,110,1.35,"#2a9d8f")}`),
+art("#5a2a36",`<path d='M50 100L10 40L70 65L80 25L100 55L120 25L130 65L190 40L150 100Z' fill='#220d18'/><circle cx='100' cy='82' r='35' fill='#220d18'/><path d='M80 75L96 83L80 86ZM120 75L104 83L120 86Z' fill='#ffcf33'/><path d='M0 175Q100 145 200 175V240H0Z' fill='#4a3328'/>${hero(45,135,.85,"#e76f51")}${hero(155,135,.85,"#7b2cbf")}${hero(100,125,1.05,"#2a9d8f")}`)];
+const cards=[...row.children];
+cards.forEach((c,i)=>{c.style.background="linear-gradient(transparent 50%,#000d 90%),"+pics[i]+" center/cover";c.style.height="min(240px,60vh)";c.style.textShadow="0 1px 3px #000";c.style.touchAction="manipulation";
+if(c.disabled){c.style.filter="grayscale(1) brightness(.6)";return}
+const go=c.onclick;c.onclick=()=>{if(row.dataset.picked)return;row.dataset.picked=1;
+c.style.borderColor="#ffd84a";c.style.boxShadow="0 0 24px #ffd84a";
+cards.forEach(o=>{if(o!==c)o.animate([{opacity:1,transform:"none"},{opacity:.35,transform:"scale(.9)"}],{duration:250,fill:"forwards"})});
+c.animate([{transform:"scale(1)"},{transform:"scale(.92)",offset:.2},{transform:"scale(1.12)",offset:.6},{transform:"scale(1)"}],{duration:550,easing:"ease-in-out"});
+setTimeout(go,600)}});
+};
 window.showMode=home;m.id="flow";m.style.background="linear-gradient(#173a4a,#05090a)";
 home()}
 {const r=el("button","position:fixed;left:160px;bottom:calc(20px + env(safe-area-inset-bottom,0px));width:62px;height:62px;border-radius:50%;border:2px solid #fff8;background:#0007;color:#fff;font:bold 14px system-ui;z-index:3",document.body,"Chạy");
 r.id="brun";r.onpointerdown=()=>{running=!running;r.style.background=running?"#e76f51":"#0007";r.textContent=running?"Đi bộ":"Chạy"}}
 btn("Chơi chung",()=>box3.style.display="flex",$("side")).style.cssText="";
-btn("Rèn kiếm",()=>{const l=D.forge|0,c=2000*(l+1);if(!D.sword)return say("Cần có Kiếm Thần");if(D.gold<c)return say("Cần $"+c);D.gold-=c;D.forge=l+1;sfx("win");say("Kiếm Thần +"+D.forge+" (mạnh hơn 10%)");save();hud()},$("side")).style.cssText="";
+btn("Rèn kiếm",()=>{const l=D.forge|0,c=2000*(l+1);if(!D.sword)return say("Cần có Kiếm Thần");if(D.gold<c)return say("Cần "+c+"đ");D.gold-=c;D.forge=l+1;sfx("win");say("Kiếm Thần +"+D.forge+" (mạnh hơn 10%)");save();hud()},$("side")).style.cssText="";
 let slot=Date.now()/6e5|0;
 setInterval(()=>{const n=!!(Date.now()/3e5&1);if(n!==window.night){window.night=n;say(n?"Đêm xuống: vàng rơi gấp đôi":"Trời sáng")}
 const k=Date.now()/6e5|0;if(k!=slot){slot=k;const b=E.find(e=>e.z==4);if(b&&!isGuest()){if(b.dead)b.dead=.1;say("Boss thế giới Chúa Quỷ đã xuất hiện!")}}},1000);
@@ -1423,6 +1438,7 @@ box(sword,.14,.42,2.7,0xfff4d0,0,0,1.55);box(sword,.18,.1,2.5,0xffc21a,0,0,1.45)
 const tip=box(sword,.14,.3,.3,0xfff4d0,0,0,2.9);tip.rotation.x=Math.PI/4;
 box(sword,.24,.55,.22,0xffb000,0,0,.18);box(sword,.3,.22,.22,0x35c8ff,0,0,.18);box(sword,.16,.16,.7,0x6b3b00,0,0,-.22);box(sword,.24,.24,.18,0xffc21a,0,0,-.62);
 for(const d of[1,-1])for(let k=0;k<3;k++){const w=box(sword,.08,.62-k*.12,.14,0xffd23f,0,d*(.45+k*.13),.22+k*.2);w.rotation.x=-d*(.9-k*.2)}
+window.sword3d=()=>{const g=sword.clone();g.visible=true;g.position.set(0,0,0);for(const c of[...g.children])if(c.geometry?.type!="BoxGeometry")g.remove(c);g.rotation.x=-Math.PI/2;return g};
 const glow=new THREE.Mesh(new THREE.BoxGeometry(.3,.62,2.9),lightMat(0xffd76a,.3));glow.position.z=1.55;sword.add(glow);
 const halo=new THREE.Mesh(new THREE.TorusGeometry(.5,.035,6,32),lightMat(0xfff0a0,.9));halo.position.z=.55;sword.add(halo);
 sword.visible=false;P.j.eR.add(sword);window.KIEM=sword;
@@ -1678,7 +1694,7 @@ var SK=[["Bạch Lôi",dome,55,20,66,58,2],["Lam Nguyệt",blue,40,12,66,110,0],
 s.b.onpointerdown=()=>{if(s.cd>0||!blade||rain||cur2||deadT||cine||act||ride)return;if(en<cost)return say("Cần "+cost+" năng lượng");en-=cost;s.cd=wait;say(n+"!");anim={t:0,i:po,hit:true};fn()};return s})}
 const oldAtk=attack;attack=k=>blade&&held!=1&&k=="atk"?chop2():oldAtk(k);
 SK.forEach(x=>x.b.classList.add("sk"));
-const menu=()=>{$("qm").innerHTML=hd("Kiếm Thần")+`<p>Vàng: ${D.gold}</p><button data-s="1" ${D.sword||D.gold<PRICE?"disabled":""}>${D.sword?"Đã có, chọn ô Kiếm Thần để cầm":"Mua Kiếm Thần: "+PRICE+"$"}</button>`};
+const menu=()=>{$("qm").innerHTML=hd("Kiếm Thần")+`<p>Tiền: ${D.gold}đ</p><button data-s="1" ${D.sword||D.gold<PRICE?"disabled":""}>${D.sword?"Đã có, chọn ô Kiếm Thần để cầm":"Mua Kiếm Thần: "+PRICE+"đ"}</button>`};
 const oldNpc=$("npc").onclick;$("npc").onclick=e=>{if(near!=smith)return oldNpc(e);menu();pop("qm",1)};
 $("qm").addEventListener("click",e=>{if(!e.target.dataset.s||D.sword||D.gold<PRICE)return;D.gold-=PRICE;D.sword=1;sfx("win");save();hud();menu()});
 const svg=b=>'<svg width="30" height="30" viewBox="0 0 32 32" stroke="#1a0a0a" stroke-width="1.5" stroke-linejoin="round">'+b+'</svg>';
@@ -2248,7 +2264,7 @@ window.houseTick=()=>{atDoor=null;HS.forEach(q=>{const[a,b]=loc(q,P.position.x,P
 if(q.in===inside)return;q.in=inside;q.roof.visible=!inside;q.shell.forEach(m=>{m.material.opacity=inside?.22:1;m.material.depthWrite=!inside})});const show=atDoor&&!cine&&!deadT?"block":"none";doorBtn.style.display=show;if(atDoor){const t=atDoor.open?"🚪 Đóng cửa":"🚪 Mở cửa";if(doorBtn.textContent!=t)doorBtn.textContent=t}};
 window.smithRef.userData.txt="⚔️ Mua và rèn kiếm";
 const prev=$("npc").onclick;$("npc").onclick=e=>{const k=near&&near.userData.act;if(k){hidden[k]&&hidden[k].click();return}prev(e);
-if(near==window.smithRef&&D.sword){const b=document.createElement("button");b.textContent=`Rèn kiếm +${(D.forge|0)+1} ($${2000*((D.forge|0)+1)})`;b.onclick=()=>hidden["Rèn kiếm"].click();$("qm").append(b)}};
+if(near==window.smithRef&&D.sword){const b=document.createElement("button");b.textContent=`Rèn kiếm +${(D.forge|0)+1} (${2000*((D.forge|0)+1)}đ)`;b.onclick=()=>hidden["Rèn kiếm"].click();$("qm").append(b)}};
 const fb=document.createElement("button");fb.textContent="🎣 Câu cá";fb.style.cssText="position:fixed;left:50%;top:22%;transform:translateX(-50%);padding:10px 18px;border-radius:20px;z-index:4;display:none";fb.onclick=()=>hidden["Câu cá"].click();document.body.append(fb);
 setInterval(()=>fb.style.display=ride==1&&!cine?"block":"none",300)}
 
@@ -2256,12 +2272,12 @@ setInterval(()=>fb.style.display=ride==1&&!cine?"block":"none",300)}
 {const css=document.createElement("style");css.textContent=`.fx{position:fixed;left:50%;z-index:20;pointer-events:none;text-align:center;white-space:nowrap;font-weight:900;color:#fff;text-shadow:0 2px 0 #000,0 0 14px var(--c);animation:fxp 2.4s ease-out forwards}.fx b{display:block;font-size:clamp(22px,6vw,40px);color:var(--c)}.fx span{font-size:14px}@keyframes fxp{0%{opacity:0;transform:translateX(-50%) scale(2.2)}12%{opacity:1;transform:translateX(-50%) scale(1)}80%{opacity:1;transform:translateX(-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-30px)}}`;document.head.append(css);
 const el=(tag,css,par,txt)=>{const n=document.createElement(tag);n.style.cssText=css;if(txt)n.textContent=txt;par.append(n);return n};
 const banner=(top,col,a,b)=>{const d=el("div",`top:${top};--c:${col}`,document.body);d.className="fx";el("b","",d,a);el("span","",d,b);setTimeout(()=>d.remove(),2500)};
-window.killFx=(nm,xp,gold,boss)=>{sfx("kill");banner(boss?"22%":"6%",boss?"#ff3b30":"#ffd60a",(boss?"Đã hạ boss ":"Đã hạ ")+nm,`+${xp} EXP, +${gold} vàng`)};
+window.killFx=(nm,xp,gold,boss)=>{sfx("kill");banner(boss?"22%":"6%",boss?"#ff3b30":"#ffd60a",(boss?"Đã hạ boss ":"Đã hạ ")+nm,`+${xp} EXP, +${gold}đ`)};
 window.lvFx=()=>{banner("36%","#c44dff","LÊN CẤP "+D.lv,"+3 điểm chỉ số, hồi đầy máu");for(let i=0;i<3;i++)setTimeout(()=>{const p=P.position;ring(new V(p.x,0,p.z),2+i*1.5,0xc44dff);burst(new V(p.x,H(p.x,p.z)+1+i,p.z),0xffe066,14)},i*180)};
 // mỗi boss: tên, màu thân, vũ khí, hệ số sát thương, tỉ lệ rơi
 const BS=[{nm:"Chúa Quỷ",col:0x9d0208,wp:"Huyết Đao",mul:1.25,rate:.3},{nm:"Vua Băng",col:0x3a86ff,wp:"Búa Băng",mul:1.35,rate:.3}];
 const cone=(p,r,h,c,x,y,z,rz=0)=>{const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,6),mat(c));m.position.set(x,y,z);m.rotation.z=rz;p.add(m);return m};
-const weapon=i=>{const w=new THREE.Group();if(!i){box(w,.12,.45,.12,0x222222);box(w,.55,.1,.18,0xffba08,0,.25);box(w,.3,1.5,.07,0xd00000,0,1.05);box(w,.08,1.4,.09,0xff7b00,0,1);cone(w,.19,.45,0xd00000,0,2,0)}else{box(w,.13,1.7,.13,0x5c4033,0,.5);box(w,1,.55,.55,0x90e0ef,0,1.5);for(const d of[-1,1])cone(w,.25,.5,0xffffff,d*.72,1.5,0,-d*Math.PI/2);cone(w,.14,.5,0xcaf0f8,0,2,0)}return w};
+const weapon=i=>{const w=new THREE.Group();if(!i){box(w,.12,.45,.12,0x222222);box(w,.55,.1,.18,0xffba08,0,.25);box(w,.3,1.5,.07,0xd00000,0,1.05);box(w,.08,1.4,.09,0xff7b00,0,1);cone(w,.19,.45,0xd00000,0,2,0)}else{box(w,.13,1.7,.13,0x5c4033,0,.5);box(w,1,.55,.55,0x90e0ef,0,1.5);for(const d of[-1,1])cone(w,.25,.5,0xffffff,d*.72,1.5,0,-d*Math.PI/2);cone(w,.14,.5,0xcaf0f8,0,2,0)}return w};window.weapon3d=weapon;
 E.filter(e=>e.z==4).forEach((e,k)=>{const i=k%2,b=BS[i],g=e.g,j=g.j;e.nm=b.nm;e.bi=i;
 g.traverse(m=>{if(m.isMesh&&m.material.color&&m.material.color.getHex()==Z[4][7])m.material.color.setHex(b.col)});
 if(!i){for(const d of[-1,1]){cone(j.neck,.13,.6,0xf1e3c6,d*.36,.85,0,-d*.55);const wg=new THREE.Group();wg.position.set(d*.3,.6,-.35);wg.rotation.y=d*.45;j.chest.add(wg);box(wg,1.1,.1,.08,0x1b0000,d*.55,.3);for(let n=0;n<3;n++)cone(wg,.18,.8-n*.15,0x6a040f,d*(.35+n*.35),-.1,0,Math.PI)}}
@@ -2282,7 +2298,7 @@ const equip=i=>{if(held3)P.j.hR.remove(held3);held3=null;D.eq=i;window.wpMul=i>=
 equip((D.wp||[]).includes(D.eq)?D.eq:-1);
 
 window.dropWp=e=>{const i=e.bi,b=BS[i];if(i==null||Math.random()>=b.rate)return;const have=(D.wp||[]).includes(i);
-if(have){D.gold+=1500;banner("50%","#ffd60a","Trùng "+b.wp,"Đổi thành +1500 vàng");return}
+if(have){D.gold+=1500;banner("50%","#ffd60a","Trùng "+b.wp,"Đổi thành +1500đ");return}
 D.wp=[...(D.wp||[]),i];equip(i);sfx("drop");banner("50%","#4cc9f0","Rơi đồ: "+b.wp,`Sát thương +${Math.round((b.mul-1)*100)}%, đã trang bị`);
 const w=weapon(i),p=e.g.position,y=H(p.x,p.z),t0=Date.now();S.add(w);(function spin(){const t=(Date.now()-t0)/1000;w.position.set(p.x,y+1+Math.min(t,1)*2,p.z);w.rotation.y=t*5;if(t<3)requestAnimationFrame(spin);else S.remove(w)})()};
 // ----- Ngoại hình và túi đồ -----
@@ -2290,22 +2306,22 @@ const blade=on=>{if(!!window.bladeOn!=on)$("bar").children[2].click()};
 const SHIRT=[0xd62828,0x1d4ed8,0x2a9d8f,0xffb703,0x7b2cbf,0xf1f1f1,0x222222],PANTS=[0x14213d,0x222222,0x6b4226,0x3a5a40,0x9d0208,0xd9d9d9];
 const part=n=>P.j[n].children.find(m=>m.isMesh),TOP=["chest","sL","sR"],LEG=["hips","lL","lR","kL","kR"],base={};
 for(const n of[...TOP,...LEG])base[n]=part(n).material.color.getHex();
-const ACC=[["Kính râm",150,g=>{box(g.neck,.52,.14,.05,0x111111,0,.34,.35)}],
-["Mũ rơm",250,g=>{box(g.neck,1.15,.07,1.15,0xe9c46a,0,.74);box(g.neck,.66,.28,.66,0xe9c46a,0,.9);box(g.neck,.68,.08,.68,0xd62828,0,.8)}],
-["Khăn quàng",300,g=>{box(g.chest,.72,.18,.62,0xd00000,0,.8);box(g.chest,.2,.55,.07,0xd00000,.18,.52,.32)}],
-["Áo choàng",800,g=>{box(g.chest,.95,1.55,.07,0x9d0208,0,0,-.34)}],
-["Sừng quỷ",1200,g=>{for(const d of[-1,1])cone(g.neck,.11,.45,0xd00000,d*.25,.92,0,-d*.4)}],
-["Vương miện",2500,g=>{box(g.neck,.6,.14,.6,0xffc300,0,.8);for(const x of[-.22,0,.22])cone(g.neck,.09,.28,0xffc300,x,1,.2)}],
-["Cánh thiên sứ",4000,g=>{for(const d of[-1,1])for(let n=0;n<4;n++)box(g.chest,.32,1.1-n*.17,.06,0xffffff,d*(.45+n*.28),.65+n*.07,-.45).rotation.z=-d*(.4+n*.2)}],
-["Tai mèo",350,g=>{for(const d of[-1,1]){cone(g.neck,.16,.3,0x222222,d*.22,.86,0);cone(g.neck,.08,.18,0xff8fab,d*.22,.85,.1)}}],
-["Vòng thiên thần",1500,g=>{for(const[w,d,x,z]of[[.6,.08,0,.26],[.6,.08,0,-.26],[.08,.6,.26,0],[.08,.6,-.26,0]])box(g.neck,w,.07,d,0xffe066,x,1.15,z)}],
-["Tai nghe",500,g=>{box(g.neck,.74,.08,.14,0x222222,0,.75);for(const d of[-1,1])box(g.neck,.12,.3,.26,0x00b4d8,d*.37,.36)}],
-["Khẩu trang",200,g=>{box(g.neck,.5,.24,.05,0x222222,0,.14,.33)}],
-["Balo",600,g=>{box(g.chest,.66,.66,.3,0x6b4226,0,.38,-.42);box(g.chest,.46,.25,.1,0x8a6530,0,.24,-.61)}],
-["Cánh quỷ",3500,g=>{for(const d of[-1,1])for(let n=0;n<4;n++)box(g.chest,.3,.9-n*.15,.05,n%2?0x5a0010:0x1a1a1a,d*(.45+n*.27),.75+n*.1,-.45).rotation.z=-d*(.6+n*.2)}],
-["Đuôi cáo",700,g=>{for(let n=0;n<4;n++)box(g.chest,.22+n*.04,.22+n*.04,.26,n==3?0xffffff:0xf77f00,0,-.2+n*.1,-.38-n*.22)}],
-["Nơ cổ",180,g=>{for(const d of[-1,1])box(g.chest,.18,.16,.06,0x1d4ed8,d*.11,.68,.29);box(g.chest,.08,.09,.09,0xffd60a,0,.68,.3)}],
-["Bịt mắt",300,g=>{box(g.neck,.66,.16,.69,0x141414,0,.34);for(const d of[-1,1])box(g.neck,.09,.42,.04,0x141414,d*.09,.15,-.37).rotation.z=d*.25}]];
+const ACC=[["Kính râm",15000,g=>{box(g.neck,.52,.14,.05,0x111111,0,.34,.35)}],
+["Mũ rơm",25000,g=>{box(g.neck,1.15,.07,1.15,0xe9c46a,0,.74);box(g.neck,.66,.28,.66,0xe9c46a,0,.9);box(g.neck,.68,.08,.68,0xd62828,0,.8)}],
+["Khăn quàng",30000,g=>{box(g.chest,.72,.18,.62,0xd00000,0,.8);box(g.chest,.2,.55,.07,0xd00000,.18,.52,.32)}],
+["Áo choàng",80000,g=>{box(g.chest,.95,1.55,.07,0x9d0208,0,0,-.34)}],
+["Sừng quỷ",120000,g=>{for(const d of[-1,1])cone(g.neck,.11,.45,0xd00000,d*.25,.92,0,-d*.4)}],
+["Vương miện",250000,g=>{box(g.neck,.6,.14,.6,0xffc300,0,.8);for(const x of[-.22,0,.22])cone(g.neck,.09,.28,0xffc300,x,1,.2)}],
+["Cánh thiên sứ",400000,g=>{for(const d of[-1,1])for(let n=0;n<4;n++)box(g.chest,.32,1.1-n*.17,.06,0xffffff,d*(.45+n*.28),.65+n*.07,-.45).rotation.z=-d*(.4+n*.2)}],
+["Tai mèo",35000,g=>{for(const d of[-1,1]){cone(g.neck,.16,.3,0x222222,d*.22,.86,0);cone(g.neck,.08,.18,0xff8fab,d*.22,.85,.1)}}],
+["Vòng thiên thần",150000,g=>{for(const[w,d,x,z]of[[.6,.08,0,.26],[.6,.08,0,-.26],[.08,.6,.26,0],[.08,.6,-.26,0]])box(g.neck,w,.07,d,0xffe066,x,1.15,z)}],
+["Tai nghe",50000,g=>{box(g.neck,.74,.08,.14,0x222222,0,.75);for(const d of[-1,1])box(g.neck,.12,.3,.26,0x00b4d8,d*.37,.36)}],
+["Khẩu trang",20000,g=>{box(g.neck,.5,.24,.05,0x222222,0,.14,.33)}],
+["Balo",60000,g=>{box(g.chest,.66,.66,.3,0x6b4226,0,.38,-.42);box(g.chest,.46,.25,.1,0x8a6530,0,.24,-.61)}],
+["Cánh quỷ",350000,g=>{for(const d of[-1,1])for(let n=0;n<4;n++)box(g.chest,.3,.9-n*.15,.05,n%2?0x5a0010:0x1a1a1a,d*(.45+n*.27),.75+n*.1,-.45).rotation.z=-d*(.6+n*.2)}],
+["Đuôi cáo",70000,g=>{for(let n=0;n<4;n++)box(g.chest,.22+n*.04,.22+n*.04,.26,n==3?0xffffff:0xf77f00,0,-.2+n*.1,-.38-n*.22)}],
+["Nơ cổ",18000,g=>{for(const d of[-1,1])box(g.chest,.18,.16,.06,0x1d4ed8,d*.11,.68,.29);box(g.chest,.08,.09,.09,0xffd60a,0,.68,.3)}],
+["Bịt mắt",30000,g=>{box(g.neck,.66,.16,.69,0x141414,0,.34);for(const d of[-1,1])box(g.neck,.09,.42,.04,0x141414,d*.09,.15,-.37).rotation.z=d*.25}]];
 let worn=[];
 const ORG={},fit=[];
 const style=()=>{fit.splice(0).forEach(m=>m.parent.remove(m));const t=D.top|0,b=D.bottom|0;
@@ -2357,28 +2373,29 @@ const apply=()=>{style();wear()};window.dollSnap=snap;window.PV=PV;window.wardro
 const SC={},shot=(over,head,angle)=>{const id=JSON.stringify([over,head,angle,D.top,D.bottom,D.shirt,D.pants,D.hair,D.hairC,D.eyeC,D.eyeA,D.aura,D.race,D.eq]);if(SC[id])return SC[id];const old={};for(const k in over)old[k]=D[k];Object.assign(D,over);apply();const d=snap();move(d);d.rotation.y=angle;
 if(doll)ps.remove(doll);ps.add(d);pc.position.set(0,head?2.7:2,head?3:7);pc.lookAt(0,head?2.4:1.6,0);PV.render(ps,pc);const url=PV.domElement.toDataURL();
 ps.remove(d);Object.assign(D,old);apply();pc.position.set(0,2,7);pc.lookAt(0,1.6,0);return SC[id]=url};
-let page="Áo",tryK=null,tap={k:-1,t:0};
-const look=()=>{if(demo){demo.end();demo=null}const m=$("menu"),top_=m.querySelector(".opts")?.scrollTop||0;m.classList.add("look");m.innerHTML=hd("Ngoại hình, còn "+D.gold+" vàng");
+const PAY={aura:50000,eyeA:30000,lc:20000},has=(k,v)=>!v||!!D.mua?.[k+":"+v];let pick=null,page="Áo",tryK=null,tap={k:-1,t:0};
+const look=()=>{for(const k in PAY)if(D[k])D.mua={...D.mua,[k+":"+D[k]]:1};if(demo){demo.end();demo=null}const m=$("menu"),top_=m.querySelector(".opts")?.scrollTop||0;m.classList.add("look");m.innerHTML=hd("Ngoại hình, còn "+D.gold+"đ");
 const wrap=el("div","display:flex;gap:8px;align-items:flex-start",m),left=el("div","width:38%;max-width:200px;flex:none",wrap),n=el("div","flex:1;min-width:0;max-height:65vh;overflow-y:auto;touch-action:pan-y",wrap);n.className="opts";
 left.append(PV.domElement);el("div","color:#fff;font-size:11px;text-align:center",left,"Vuốt để xoay");
 const btn=(par,css,txt,fn)=>{const q=el("button","margin:0;"+css,par,txt);q.onclick=ev=>{ev.stopPropagation();fn()};return q};
 const row=()=>el("div","display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px",n);
-const tabs=row();for(const t of["Áo","Quần","Tóc","Mắt","Aura","Phụ kiện","Ánh sáng","Hiệu ứng chết","Hạ quái"])btn(tabs,`width:auto;padding:6px;font-size:12px;border:3px solid ${t==page?"#ffd60a":"transparent"}`,t,()=>{page=t;tryK=null;m.querySelector(".opts").scrollTop=0;look()});
-const set=(k,v)=>{if(v==null)delete D[k];else D[k]=v;if(k=="lc"){paintGlow();GT.needsUpdate=true}apply();done();look()};
-const cards=(title,key,list,head,angle)=>{el("div","color:#fff;margin:4px 0",n,title);const r=row();list.forEach((name,v)=>{const q=btn(r,`width:72px;padding:2px;font-size:11px;color:#fff;background:#243558;border:3px solid ${(D[key]|0)==v?"#38d000":"#fff3"}`,"",()=>set(key,v));q.innerHTML=`<img alt="" style="width:100%;display:block" src="${shot({[key]:v},head,angle)}">${name}`})};
-const colors=(title,key,list,def)=>{el("div","color:#fff;margin:4px 0",n,title);const r=row();for(const c of[null,...list]){const q=btn(r,`width:30px;height:30px;padding:0;font-size:10px;color:#fff;background:#${(c??def).toString(16).padStart(6,"0")};border:3px solid ${(D[key]??null)===c?"#ffd60a":"#fff4"}`,c==null?"Gốc":"",()=>set(key,c));q.setAttribute("aria-label",title+" "+(c==null?"gốc":list.indexOf(c)+1))}};
+const tabs=row();for(const t of["Áo","Quần","Tóc","Mắt","Aura","Phụ kiện","Ánh sáng","Hiệu ứng chết","Hạ quái"])btn(tabs,`width:auto;padding:6px;font-size:12px;border:3px solid ${t==page?"#ffd60a":"transparent"}`,t,()=>{page=t;tryK=null;pick=null;m.querySelector(".opts").scrollTop=0;look()});
+const set=(k,v)=>{if(PAY[k]&&!has(k,v)){pick={k,v};return look()}pick=null;if(v==null)delete D[k];else D[k]=v;if(k=="lc"){paintGlow();GT.needsUpdate=true}apply();done();look()};
+const cards=(title,key,list,head,angle)=>{el("div","color:#fff;margin:4px 0",n,title);const r=row();list.forEach((name,v)=>{const q=btn(r,`width:72px;padding:2px;font-size:11px;color:#fff;background:#243558;border:3px solid ${(D[key]|0)==v?"#38d000":"#fff3"}`,"",()=>set(key,v));q.innerHTML=`<img alt="" style="width:100%;display:block" src="${shot({[key]:v},head,angle)}">${name}${PAY[key]&&v?`<br>${has(key,v)?"Đã có":PAY[key]+"đ"}`:""}`})};
+const colors=(title,key,list,def)=>{el("div","color:#fff;margin:4px 0",n,title);const r=row();for(const c of[null,...list]){const q=btn(r,`width:30px;height:30px;padding:0;font-size:10px;color:#fff;background:#${(c??def).toString(16).padStart(6,"0")};border:3px solid ${(D[key]??null)===c?"#ffd60a":"#fff4"}`,c==null?"Gốc":PAY[key]&&!has(key,c)?"🔒":"",()=>set(key,c));q.setAttribute("aria-label",title+" "+(c==null?"gốc":list.indexOf(c)+1))}};
 if(page=="Áo"){cards("Kiểu áo","top",TOPS,0,.5);colors("Màu áo","shirt",SHIRT,base.chest)}
 if(page=="Quần"){cards("Kiểu quần","bottom",BOTS,0,.5);colors("Màu quần","pants",PANTS,base.hips)}
 if(page=="Tóc"){cards("Kiểu tóc","hair",HAIR,1,.9);colors("Màu tóc","hairC",HC,0x222222)}
 if(page=="Mắt"){colors("Màu mắt","eyeC",EC,0);cards("Aura mắt","eyeA",AN,1,0)}
 if(page=="Aura")cards("Aura toàn thân","aura",AN,0,.4);
-if(page=="Ánh sáng")colors("Màu ánh sáng của Sách Ánh Sáng","lc",[0xff1744,0xff8a1f,0x8cff66,0x00e5ff,0x3f6bff,0xc44dff,0xff70c8,0xffffff],0xffe066);
+if(page=="Ánh sáng")colors("Màu ánh sáng của Sách Ánh Sáng (20000đ mỗi màu)","lc",[0xff1744,0xff8a1f,0x8cff66,0x00e5ff,0x3f6bff,0xc44dff,0xff70c8,0xffffff],0xffe066);
 if(page=="Hiệu ứng chết"){el("div","color:#fff;margin:4px 0",n,"Chạm để chọn và xem thử");const r=row();DIE.forEach((name,v)=>btn(r,`width:104px;padding:10px 4px;font-size:12px;color:#fff;background:#243558;border:3px solid ${(D.die|0)==v?"#38d000":"#fff3"}`,name,()=>{D.die=v;done();look();demo=deathFx(ps,doll,v)}))}
 if(page=="Hạ quái"){el("div","color:#fff;margin:4px 0",n,"Hiệu ứng khi bạn hạ quái. Đứt đầu chỉ có ở boss (đoạn phim)");const r=row();KFX.forEach((name,v)=>btn(r,`width:104px;padding:10px 4px;font-size:12px;color:#fff;background:#243558;border:3px solid ${kfxId()==v?"#38d000":"#fff3"}`,name,()=>{D.kfx2=v;done();look();if(v>0&&v<7)demo=deathFx(ps,doll,v-1)}))}
 if(page=="Phụ kiện"){el("div","color:#fff;margin:4px 0",n,"Chạm để mặc thử, chạm 2 lần để gỡ");const r=row();ACC.forEach(([name,price],k)=>{const own=(D.acc||[]).includes(k),on=(D.wear||[]).includes(k);
-const q=btn(r,`width:72px;padding:2px;font-size:11px;color:#fff;background:#243558;border:3px solid ${tryK==k?"#ffd60a":on?"#38d000":"#fff3"}`,"",()=>{});q.onclick=ev=>{ev.stopPropagation();const dbl=tap.k==k&&ev.timeStamp-tap.t<500;tap=dbl?{k:-1,t:0}:{k,t:ev.timeStamp};if(dbl){tryK=null;if((D.wear||[]).includes(k)){D.wear=D.wear.filter(x=>x!=k);apply();done()}}else tryK=k;look()};q.innerHTML=`<img alt="" style="width:100%;display:block" src="${shot({wear:[k]},[0,1,4,5,7,8,9,10,15].includes(k),[3,6,11,12,13].includes(k)?2.6:.5)}">${name}<br>${own?"Đã có":price+" vàng"}`});
+const q=btn(r,`width:72px;padding:2px;font-size:11px;color:#fff;background:#243558;border:3px solid ${tryK==k?"#ffd60a":on?"#38d000":"#fff3"}`,"",()=>{});q.onclick=ev=>{ev.stopPropagation();const dbl=tap.k==k&&ev.timeStamp-tap.t<500;tap=dbl?{k:-1,t:0}:{k,t:ev.timeStamp};if(dbl){tryK=null;if((D.wear||[]).includes(k)){D.wear=D.wear.filter(x=>x!=k);apply();done()}}else tryK=k;look()};q.innerHTML=`<img alt="" style="width:100%;display:block" src="${shot({wear:[k]},[0,1,4,5,7,8,9,10,15].includes(k),[3,6,11,12,13].includes(k)?2.6:.5)}">${name}<br>${own?"Đã có":price+"đ"}`});
 if(tryK!=null){const [name,price]=ACC[tryK],own=(D.acc||[]).includes(tryK),on=(D.wear||[]).includes(tryK);
-btn(left,"display:block;width:100%;margin-top:4px;background:#38b000;color:#fff",on?"Tháo "+name:own?"Đeo "+name:`Mua ${price} vàng`,()=>{if(!own){D.gold-=price;D.acc=[...(D.acc||[]),tryK]}D.wear=on?D.wear.filter(x=>x!=tryK):[...(D.wear||[]),tryK];apply();done();look()}).disabled=!own&&D.gold<price}}
+btn(left,"display:block;width:100%;margin-top:4px;background:#38b000;color:#fff",on?"Tháo "+name:own?"Đeo "+name:`Mua ${price}đ`,()=>{if(!own){D.gold-=price;D.acc=[...(D.acc||[]),tryK]}D.wear=on?D.wear.filter(x=>x!=tryK):[...(D.wear||[]),tryK];apply();done();look()}).disabled=!own&&D.gold<price}}
+if(pick){const{k,v}=pick,c=PAY[k];btn(left,"display:block;width:100%;margin-top:4px;background:#38b000;color:#fff",D.gold<c?`Thiếu tiền (cần ${c}đ)`:`Mua ${c}đ`,()=>{D.gold-=c;D.mua={...D.mua,[k+":"+v]:1};set(k,v)}).disabled=D.gold<c}
 n.scrollTop=top_;
 // mô hình lớn: hiện cả món đang mặc thử
 const worn_=D.wear;if(tryK!=null&&!(worn_||[]).includes(tryK)){D.wear=[...(worn_||[]),tryK];wear()}
@@ -2598,9 +2615,9 @@ let name=null,tx=0,tz=0;if(Math.hypot(a-px(0),b-px(0))<50){name="Làng";tz=30}el
 if(name){box.style.display="none";P.position.set(tx,0,tz);say("Đã tới "+name)}};
 if(btn){btn.onclick=openMap;btn.onpointerdown=null}}
 </script>
-<style>#side>button:not(#bBtn):not(#tog):not(#pmBtn){display:none!important}</style>
+<style>#side>button:not(#bBtn):not(#tog):not(#pmBtn):not(#shopBtn){display:none!important}</style>
 <script>
-{const side=$("side"),keep=["bBtn","tog","pmBtn"];
+{const side=$("side"),keep=["bBtn","tog","pmBtn","shopBtn"];
 const b=document.createElement("button");b.id="pmBtn";b.textContent="Menu";side.append(b);
 const box=document.createElement("div");box.style.cssText="position:fixed;inset:0;z-index:15;display:none;overflow:auto;background:#0b2545ee;padding:14px;flex-direction:column;align-items:center;gap:10px;color:#fff;font:bold 20px system-ui";box.id="pause";document.body.append(box);
 const close=()=>{box.style.display="none";window.paused=false};
@@ -2609,7 +2626,7 @@ b.onclick=()=>{if(box.style.display=="flex")return close();window.paused=true;bo
 const grid=document.createElement("div");grid.style.cssText="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(520px,100%)";box.append(add("Tiếp tục",close,"#2a9d8f"),grid);
 for(const o of side.querySelectorAll("button"))if(!keep.includes(o.id)&&o.style.display!="none"&&!o.hidden)grid.append(add(o.textContent,()=>{close();o.dispatchEvent(new PointerEvent("pointerdown",{bubbles:true}));o.click()}));
 box.append(add("Về màn hình chính",()=>{try{save()}catch(e){}close();window.toMenu()}));
-box.append(add(window.account?.in?"Đăng xuất":"Đăng nhập",()=>window.account?.out(),"#c1121f"))}}
+}}
 </script>
 <style>
 #acts button.fx{border-color:var(--c)!important;box-shadow:0 0 9px var(--c),inset 0 0 12px var(--c);overflow:visible}
@@ -2841,7 +2858,7 @@ else if(!want&&on){on=false;sc.remove(d)}};
 new MutationObserver(sync).observe(m,{attributes:true});new MutationObserver(sync).observe(q,{attributes:true});
 tabs[0].onclick=()=>$("menuBtn").click();tabs[1].onclick=()=>$("bBtn").click();tabs[2].onclick=()=>{wardrobe();pop("menu",1);sync()};}
 </script>
-<div id="title"><div class="t"><h1>Vùng Đất Săn Quái</h1><button data-a="play">Chơi</button><button data-a="sv">Server</button><button data-a="info">Thông tin</button><p hidden>Đánh quái lên cấp, mua kiếm, học sách phép và đấu boss.<br><br>Game by : TQH STUDIO</p></div></div>
+<div id="title"><div class="t"><h1>Vùng Đất Săn Quái</h1><button data-a="play">Chơi</button><button data-a="sv">Server</button><button data-a="acc">Tài Khoản</button><button data-a="info">Thông tin</button><p hidden>Đánh quái lên cấp, mua kiếm, học sách phép và đấu boss.<br><br>Game by : TQH STUDIO</p></div></div>
 <style>
 #title{position:fixed;inset:0;z-index:30;display:flex;align-items:center;padding:0 7vw;background:linear-gradient(90deg,#081216 25%,#0000 75%),linear-gradient(#2d5575,#9db4c0 62%,#e4e2dc 62%,#aaa79f);color:#e8e2cf;font-family:"Cormorant Garamond",Georgia,serif;text-transform:uppercase;letter-spacing:.18em}
 #title:before{content:"";position:absolute;left:3vw;top:6%;width:min(230px,55vh);aspect-ratio:1;border-radius:50%;border:1px solid #9fc0ba66;background:repeating-conic-gradient(#9fc0ba55 0 .7deg,#0000 .7deg 15deg);-webkit-mask:radial-gradient(#0000 62%,#000 63%);mask:radial-gradient(#0000 62%,#000 63%)}
@@ -2853,7 +2870,7 @@ tabs[0].onclick=()=>$("menuBtn").click();tabs[1].onclick=()=>$("bBtn").click();t
 <script>
 {const t=$("title"),sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,2/3,.1,50),d=dollSnap();cam.position.set(0,2,7);cam.lookAt(0,1.6,0);sc.add(new THREE.HemisphereLight(0xffffff,0x445566,1.1),d);d.rotation.y=-.5;
 t.append(PV.domElement);(function f(){if(!t.isConnected)return;requestAnimationFrame(f);PV.render(sc,cam)})();
-t.onclick=e=>{const a=e.target.dataset.a;if(!a)return;if(a=="info")return t.querySelector("p").toggleAttribute("hidden");
+t.onclick=e=>{const a=e.target.dataset.a;if(!a)return;if(a=="acc")return window.taiKhoan();if(a=="info")return t.querySelector("p").toggleAttribute("hidden");
 if(a=="sv")window.wantSv=1;t.style.pointerEvents="none";t.animate([{opacity:1},{opacity:0,transform:"scale(1.08)"}],{duration:450,easing:"ease-in",fill:"forwards"}).onfinish=()=>t.remove();if(a=="sv"&&window.account?.in)window.showMode()};}
 $("cover")?.remove();
 </script>
@@ -2941,7 +2958,7 @@ if(++n%20==0)info.textContent=R.info.render.calls+" lượt vẽ, "+Math.round(R
 // ==== v47: thầy Võ Tiến, nhảy 2 bước, ban đêm, hiệu ứng ====
 {const master=makeNpc("Thầy Võ Tiến (dạy nhảy)","#ff9f1c",0xf1f1f1,TOWN[0]+8,TOWN[1]+4);NPCS.push(master);
 const COST=500,isN=()=>!!window.night;
-function show(){$("qm").innerHTML=hd("Thầy Võ Tiến")+(D.dj?`<p>Con đã học Nhảy 2 bước. Chỉnh độ cao trong Menu chỉ số.</p>`:`<p>Nhảy lần nữa khi đang trên không để bay rất cao.</p><button id="learn" ${D.gold<COST?"disabled":""}>Học Nhảy 2 bước: $${COST}</button>`);
+function show(){$("qm").innerHTML=hd("Thầy Võ Tiến")+(D.dj?`<p>Con đã học Nhảy 2 bước. Chỉnh độ cao trong Menu chỉ số.</p>`:`<p>Nhảy lần nữa khi đang trên không để bay rất cao.</p><button id="learn" ${D.gold<COST?"disabled":""}>Học Nhảy 2 bước: ${COST}đ</button>`);
 const b=$("learn");if(b)b.onclick=ev=>{ev.stopPropagation();if(D.dj||D.gold<COST)return;D.gold-=COST;D.dj=1;D.jh=5;sfx("win");save();hud();show()}}
 const click=$("npc").onclick;$("npc").onclick=ev=>{if(near!=master)return click(ev);show();pop("qm",1)};
 const oldMenu=menu;menu=()=>{oldMenu();if(!D.dj)return;const d=document.createElement("div");d.className="st";d.innerHTML=`<b style="color:#ffd60a">Nhảy bước 2</b><span>${D.jh}/10</span>`;
@@ -3009,10 +3026,11 @@ let chests=[];function daily(){if(D.daily&&D.daily.day==day()&&chests.length)ret
  chests.forEach(c=>S.remove(c.g));chests=[];let s=[...day()].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7);const rnd=()=>(s=(Math.imul(s,1664525)+1013904223)|0,(s>>>0)/4294967296);
  for(let i=0,n=0;n<6&&i<300;i++){const a=rnd()*6.28,r=160+rnd()*520,x=Math.cos(a)*r,z=Math.sin(a)*r;if(!land(x,z)||H(x,z)<1)continue;const g=new THREE.Group();box(g,1.6,1,1.1,0x7a4a21,0,.5,0);box(g,1.7,.22,1.2,0xffc933,0,.95,0);g.position.set(x,H(x,z),z);g.visible=!D.daily.open.includes(n);S.add(g);chests.push({g,id:n});n++}
  return D.daily}
-function progress(k){const d=daily();d[k]++;for(const[key,name,need,pay]of GOAL)if(!d.got[key]&&d[key]>=need){d.got[key]=1;D.gold+=pay;sfx("win");say(`Xong nhiệm vụ ngày: ${name} +${pay} vàng`)}save();draw()}
+function progress(k){const d=daily();d[k]++;for(const[key,name,need,pay]of GOAL)if(!d.got[key]&&d[key]>=need){d.got[key]=1;D.gold+=pay;sfx("win");say(`Xong nhiệm vụ ngày: ${name} +${pay}đ`)}save();draw()}
 const pane=document.createElement("div");pane.style.cssText="position:fixed;z-index:15;left:50%;top:50%;transform:translate(-50%,-50%);display:none;min-width:240px;padding:16px;border-radius:12px;background:#081216ee;color:#e8e2cf;font:600 14px/1.9 system-ui";document.body.append(pane);pane.onclick=()=>pane.style.display="none";
-function draw(){const d=daily();pane.innerHTML="<b>Nhiệm vụ hôm nay</b><br>"+GOAL.map(([k,n,need,pay])=>`${d.got[k]?"✅":"▫️"} ${n}: ${Math.min(d[k],need)}/${need} · ${pay} vàng`).join("<br>")+"<br><small>Rương giấu quanh đảo. Chạm để đóng</small>"}
-const btn=document.createElement("button");btn.textContent="Nhiệm vụ ngày";btn.onclick=()=>{draw();pane.style.display="block"};$("side").append(btn);
+function draw(){const d=daily();pane.innerHTML="<b>Nhiệm vụ hôm nay</b><br>"+GOAL.map(([k,n,need,pay])=>`${d.got[k]?"✅":"▫️"} ${n}: ${Math.min(d[k],need)}/${need} · ${pay}đ`).join("<br>")+"<br><small>Rương giấu quanh đảo. Chạm để đóng</small>"}
+// xem tiến độ qua NPC Anh Tín
+{const o=[...document.querySelectorAll("#side button")].find(b=>b.textContent=="Nhiệm vụ ngày");if(o){const f=o.onclick;o.onclick=e=>{f&&f.call(o,e);draw();pane.style.display="block"}}}
 const ok=window.onKill;window.onKill=z=>{ok&&ok(z);progress(z==4?"b":"k")};
 // nhún gối khi đáp đất
 let crouch=0;if(window.MV){const lo=MV.loco;MV.loco=(dt,l)=>crouch>0?{y:-.25,chest:[.25],lL:[-.7],kL:[1.2],lR:[-.7],kR:[1.2],sL:[.3,0,.3],sR:[.3,0,-.3]}:lo(dt,l)}
@@ -3046,7 +3064,7 @@ function tick(now){requestAnimationFrame(tick);const dt=Math.min(.05,(now-last)/
  if(bgm)bgm.gain.value=!musicOn?0:boss?.2:.6;
  if(boss&&musicOn&&(beat-=dt)<=0){beat=.3;beatN++;beep("sine",110,40,.45,.22);if(beatN%2)noiseHit("highpass",5000,.1,.06);beep("sawtooth",[55,55,65,49][(beatN>>3)%4],50,.1,.28)}
  // rương
- const d=daily();for(const c of chests)if(c.g.visible&&Math.hypot(c.g.position.x-p.x,c.g.position.z-p.z)<2.6){c.g.visible=false;d.open.push(c.id);D.gold+=500;burst({x:p.x,y:0,z:p.z},0xffc933,16);say("Mở rương: +500 vàng");progress("c")}
+ const d=daily();for(const c of chests)if(c.g.visible&&Math.hypot(c.g.position.x-p.x,c.g.position.z-p.z)<2.6){c.g.visible=false;d.open.push(c.id);D.gold+=500;burst({x:p.x,y:0,z:p.z},0xffc933,16);say("Mở rương: +500đ");progress("c")}
 }
 requestAnimationFrame(tick)})();
 </script>
@@ -3261,8 +3279,8 @@ const old=light;light=i=>{if(D.use!=ID)return old(i);if(held!=2||deadT||cine||ac
 </script>
 <script>
 (()=>{
-let G=2,bloom=true;try{const v=JSON.parse(localStorage.getItem("vdsq_gfx"));if(v){G=v[0];bloom=v[1]}}catch(e){}
-const gfx=()=>{window.fx=[.35,.7,1][G];R.setPixelRatio(Math.min(devicePixelRatio,[.75,1,1.25][G]));S.traverse(o=>{if(o.isDirectionalLight){o.userData.sh??=o.castShadow;o.castShadow=G>0&&o.userData.sh}});try{localStorage.setItem("vdsq_gfx",JSON.stringify([G,bloom]))}catch(e){}};gfx();
+let G=1,bloom=true;try{const v=JSON.parse(localStorage.getItem("vdsq_gfx2"));if(v){G=v[0];bloom=v[1]}}catch(e){}
+const gfx=()=>{window.fx=[.35,.7,1][G];R.setPixelRatio(Math.min(devicePixelRatio,[.75,1,1.25][G]));S.traverse(o=>{if(o.isDirectionalLight){o.userData.sh??=o.castShadow;o.castShadow=G>0&&o.userData.sh}});try{localStorage.setItem("vdsq_gfx2",JSON.stringify([G,bloom]))}catch(e){}};gfx();
 const cv=R.domElement,glow=document.createElement("canvas"),gx=glow.getContext("2d");glow.style.cssText="position:fixed;pointer-events:none;mix-blend-mode:screen;filter:brightness(.7) contrast(2.4) blur(7px);opacity:.75";cv.after(glow);
 // vòng tròn trên đất
 const ring=(r,col)=>{const m=new THREE.Mesh(new THREE.RingGeometry(r*.92,r,48),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.8,side:2,depthWrite:false,depthTest:false}));m.rotation.x=-Math.PI/2;S.add(m);return m};
@@ -3533,7 +3551,7 @@ const now=new Date();if(!TET_THU&&!(now>=new Date(2027,0,30)&&now<new Date(2027,
 const T=D.tet=Object.assign({xu:0,phao:3,la:0,nep:0,dau:0,day:0,last:"",kd:"",k:0,own:{},mu:"",ao:""},D.tet||{});T.banh=T.banh||0;T.lixi=T.lixi||0;
 const today=()=>new Date().toDateString();
 // phụ kiện
-const IT={khan:["Khăn đóng","mu",30],non:["Nón lá","mu",20],lan:["Mũ lân","mu",80],tai:["Mũ Thần Tài","mu",60],dodo:["Áo dài đỏ","ao",100,0xc1121f],vang:["Áo dài vàng","ao",100,0xf2b705],xanh:["Áo dài lam","ao",100,0x1d6fb8]};
+const IT={khan:["Khăn đóng","mu",300],non:["Nón lá","mu",250],lan:["Mũ lân","mu",600],tai:["Mũ Thần Tài","mu",450],dodo:["Áo dài đỏ","ao",800,0xc1121f],vang:["Áo dài vàng","ao",800,0xf2b705],xanh:["Áo dài lam","ao",800,0x1d6fb8]};
 let wear=[];
 const add=(par,geo,c,x,y,z,rx=0)=>{const m=new THREE.Mesh(geo,mat(c));m.position.set(x,y,z);m.rotation.x=rx;par.add(m);wear.push(m);return m};
 const B=(w,h,d)=>new THREE.BoxGeometry(w,h,d),Cy=(a,b,h,n=16)=>new THREE.CylinderGeometry(a,b,h,n),Sp=r=>new THREE.SphereGeometry(r,8,6);
@@ -3557,26 +3575,100 @@ for(const d of[-1,1]){const m=new THREE.Mesh(new THREE.ConeGeometry(.14,.7,8),ma
 label(g,"Niên Thú","#ffd60a");S.add(g);
 const bar=box(g,1.2,.14,.05,0xff0000,0,3.5),nt={g,z:4,home,bar,hp:Z[4][5],cd:0,dead:0,nm:"Niên Thú",tet:1,pha:0};E.push(nt);
 const h0=hit;hit=(e,n,rm)=>{if(e.tet&&!rm&&Date.now()>e.pha){n*=.25;if(!e.tip||Date.now()-e.tip>4000){e.tip=Date.now();say("Niên Thú có giáp, ném pháo đi!")}}const was=e.dead;h0(e,n,rm);
-if(e.tet&&!was&&e.dead){T.xu+=80;T.phao+=3;D.gold+=5000;say("Hạ Niên Thú! +80 xu Tết, +$5000");save()}};
+if(e.tet&&!was&&e.dead){T.xu+=80;T.phao+=3;D.gold+=5000;say("Hạ Niên Thú! +80 token Tết, +5000đ");save()}};
 const pb=document.createElement("button");pb.id="phao";pb.hidden=true;document.body.append(pb);
 pb.onclick=()=>{if(!T.phao)return say("Hết pháo, hạ quái để nhặt thêm");T.phao--;nt.pha=Date.now()+8000;const p=nt.g.position;for(let i=0;i<4;i++)setTimeout(()=>{burst(new V(p.x,H(p.x,p.z)+3+i,p.z),i%2?0xffd60a:0xff3b30,20);sfx("boom")},i*150);say("Phá giáp 8 giây!");save()};
 setInterval(()=>{pb.hidden=!($("start").style.display=="none")||nt.dead||nt.g.position.distanceTo(P.position)>45;pb.textContent="Ném pháo ×"+T.phao},300);
 // rơi đồ
 const k0=window.onKill;window.onKill=(...a)=>{k0&&k0(...a);if(T.kd!=today()){T.kd=today();T.k=0}
-if(++T.k==20){T.xu+=20;say("Nhiệm vụ Tết: hạ 20 quái, +20 xu")}
+if(Math.random()<.08){T.xu+=5;say("Rơi 5 token Tết!")}
+if(++T.k==20){T.xu+=20;say("Nhiệm vụ Tết: hạ 20 quái, +20 token")}
 const k=["la","nep","dau"][Math.random()*3|0];T[k]++;
 if(Math.random()<.25){T.lixi++;say("Nhặt được lì xì, mở trong Túi đồ")}};
 // bảng sự kiện
 const box2=document.createElement("div");box2.id="tet";box2.hidden=true;box2.innerHTML="<div></div>";document.body.append(box2);
 for(const n of["pointerdown","pointermove","pointerup","touchstart","touchmove"])box2.addEventListener(n,e=>e.stopPropagation());
-const draw=()=>{const done=T.last==today();box2.firstChild.innerHTML=`<h3>Săn Tết Đinh Mùi</h3><p>Xu Tết: <b>${T.xu}</b>, pháo: ${T.phao}<br>Lá dong ${T.la}, nếp ${T.nep}, đậu ${T.dau}<br>Hôm nay hạ ${T.kd==today()?Math.min(T.k,20):0}/20 quái</p>
+const draw=()=>{const done=T.last==today();box2.firstChild.innerHTML=`<h3>Săn Tết Đinh Mùi</h3><p>Token Tết: <b>${T.xu}</b>, pháo: ${T.phao}<br>Lá dong ${T.la}, nếp ${T.nep}, đậu ${T.dau}<br>Hôm nay hạ ${T.kd==today()?Math.min(T.k,20):0}/20 quái</p>
 <button data-a="day" ${done||T.day>=7?"disabled":""}>${T.day>=7?"Đã điểm danh đủ 7 ngày":done?"Đã điểm danh hôm nay":"Điểm danh ngày "+(T.day+1)}</button>
-<button data-a="banh">Gói bánh chưng (5 lá, 5 nếp, 3 đậu) lấy 15 xu</button>`+Object.entries(IT).map(([k,v])=>`<button data-i="${k}">${v[0]}: ${T[v[1]]==k?"đang mặc (bấm để cởi)":T.own[k]?"mặc":v[2]+" xu"}</button>`).join("")+`<button data-a="x">Đóng</button>`};
+<button data-a="banh">Gói bánh chưng (5 lá, 5 nếp, 3 đậu) lấy 15 token</button>`+Object.entries(IT).map(([k,v])=>`<button data-i="${k}">${v[0]}: ${T[v[1]]==k?"đang mặc (bấm để cởi)":T.own[k]?"mặc":v[2]+" token"}</button>`).join("")+`<button data-a="x">Đóng</button>`};
 box2.onclick=e=>{const d=e.target.dataset;if(d.a=="x"||e.target==box2){box2.hidden=true;return}
-if(d.a=="day"){T.last=today();T.day++;T.xu+=10*T.day;T.phao+=2;say("Điểm danh: +"+10*T.day+" xu, +2 pháo")}
+if(d.a=="day"){T.last=today();T.day++;T.xu+=10*T.day;T.phao+=2;say("Điểm danh: +"+10*T.day+" token, +2 pháo")}
 else if(d.a=="banh"){if(T.la<5||T.nep<5||T.dau<3)return say("Chưa đủ nguyên liệu");T.la-=5;T.nep-=5;T.dau-=3;T.banh++;say("Đã gói 1 bánh chưng, xem trong Túi đồ")}
-else if(d.i){const[,s,c]=IT[d.i];if(!T.own[d.i]){if(T.xu<c)return say("Chưa đủ xu Tết");T.xu-=c;T.own[d.i]=1;T[s]=d.i}else T[s]=T[s]==d.i?"":d.i;mac()}else return;save();draw()};
+else if(d.i){const[,s,c]=IT[d.i];if(!T.own[d.i]){if(T.xu<c)return say("Chưa đủ token Tết");T.xu-=c;T.own[d.i]=1;T[s]=d.i}else T[s]=T[s]==d.i?"":d.i;mac()}else return;save();draw()};
 const open=()=>{draw();box2.hidden=false};
+// ===== Sự kiện cày token =====
+{const GIO=()=>Date.now()%18e5<3e5,tuan=()=>Math.floor((Date.now()+2592e5)/6048e5);
+const pool=[...Array(9)].map((_,i)=>{const boss=i==8,g=human(boss?0x6a040f:0xd00000,0xffd60a);if(boss)g.scale.setScalar(2.4);g.visible=false;S.add(g);
+const e={g,z:1,home:new V(),bar:box(g,1.2,.14,.05,0xff0000,0,3.3),hp:1,cd:0,dead:1e9,live:0};E.push(e);return e});
+let wave=0,on=false,wait=0,chain=0,lastKill=0,goldT=0,eliteT=Date.now()+12e4,got=T.xu,shown=false;
+const guest=()=>{try{return isGuest()}catch(_){return false}};
+const tat=e=>{e.live=0;e.dead=1e9;e.angry=0;e.g.visible=false};
+const goi=(e,kind,mau)=>{const p=P.position,a=Math.random()*6.28;let x=p.x+Math.cos(a)*11,z=p.z+Math.sin(a)*11;if(!land(x,z)){x=p.x;z=p.z}
+let zi=0;for(const i of[1,2,3])if(Z[i]&&Z[i][4]<=D.lv)zi=i;e.z=zi;e.home.set(x,0,z);e.g.position.set(x,H(x,z),z);e.g.rotation.x=0;e.g.visible=true;e.hp=e.max=Math.round((120+D.lv*15)*mau);e.bar.scale.x=1;e.dead=0;e.angry=1;e.live=kind};
+const dot=()=>{wave++;const boss=wave%5==0;say("Ải Niên Thú: đợt "+wave+(boss?", có boss!":""));
+for(let i=0;i<Math.min(3+(wave>>1),8);i++)goi(pool[i],"ai",1.5+wave*.4);if(boss)goi(pool[8],"ai",8+wave)};
+const dung=msg=>{if(!on)return;on=false;for(const e of pool)if(e.live=="ai")tat(e);say(msg+" Qua "+(wave-1)+" đợt.");save()};
+const k1=window.onKill;window.onKill=(...a)=>{k1&&k1(...a);const t=Date.now();chain=t-lastKill<12e3?chain+1:1;lastKill=t;
+const b={25:15,50:40,100:100}[chain];if(b){T.xu+=b;say("Chuỗi "+chain+" con: +"+b+" token!")}
+if(GIO()&&Math.random()<.16){T.xu+=5;say("Giờ vàng: +5 token!")}};
+const MOC=[[500,"5.000đ và 3 pháo",()=>{D.gold+=5000;T.phao+=3}],[1500,"20.000đ",()=>{D.gold+=20000}],[3000,"Aura Hoa Mai",()=>{T.mai=1;T.maiOn=1}]];
+setInterval(()=>{if(T.wk!=tuan()){T.wk=tuan();T.we=0;T.nhan={}}if(T.xu>got)T.we+=T.xu-got;got=T.xu;
+for(const[n,ten,f]of MOC)if(T.we>=n&&!T.nhan[n]){T.nhan[n]=1;f();say("Mốc tuần "+n+": nhận "+ten);save()}
+if($("start").style.display!="none"||window.paused)return;
+if(deadT){chain=0;dung("Bạn đã gục!");return}
+for(const e of pool)if(e.live&&e.dead){const k=e.live;tat(e);if(k=="tinh"){const n=20+(Math.random()*11|0);T.xu+=n;say("Hạ tinh anh bao đỏ: +"+n+" token!")}else if(k=="ai")T.xu+=e==pool[8]?50:2}
+if(on&&!pool.some(e=>e.live=="ai")){if(!wait){wait=Date.now()+2500;const n=5+wave*3;T.xu+=n;say("Xong đợt "+wave+": +"+n+" token");save()}else if(Date.now()>wait){wait=0;dot()}}
+if(guest())return;
+const xa=Math.hypot(P.position.x-X,P.position.z-Zt);
+if(!on&&Date.now()>eliteT&&!pool[8].live&&xa>30){eliteT=Date.now()+18e4;goi(pool[8],"tinh",10);say("Quái tinh anh mang bao đỏ xuất hiện!")}
+if(GIO()!=shown){shown=GIO();if(shown)say("Giờ vàng đỏ: 5 phút token rơi gấp 3!")}
+if(GIO()&&!on&&xa<60&&Date.now()>goldT){goldT=Date.now()+25e3;for(let i=0;i<5;i++)if(!pool[i].live)goi(pool[i],"lan",1.5)}},500);
+setInterval(()=>{if(T.maiOn&&$("start").style.display=="none"&&!window.paused){const p=P.position;burst(new V(p.x,H(p.x,p.z)+p.y+.4,p.z),0xffd60a,3)}},700);
+const bang=document.createElement("div");bang.hidden=true;bang.style.cssText="position:fixed;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;background:#000a;touch-action:auto";document.body.append(bang);
+for(const n of["pointerdown","pointermove","pointerup","touchstart","touchmove"])bang.addEventListener(n,e=>e.stopPropagation());
+const ve=()=>{const s=Date.now()%18e5,p=Math.ceil((GIO()?3e5-s:18e5-s)/6e4),b=(a,t)=>`<button data-a="${a}" style="margin:4px;padding:10px 16px;border-radius:8px;border:2px solid #ffd60a;background:#3b0a10;color:#fff;font:inherit">${t}</button>`;
+bang.style.display="flex";bang.innerHTML=`<div style="width:min(420px,calc(100% - 24px));max-height:88vh;overflow:auto;padding:14px;border:3px solid #ffd60a;border-radius:14px;background:#7a0c14;color:#ffe9a8;font:600 14px/1.7 system-ui;text-align:center"><h3 style="margin:0">⚔️ Cày token Tết</h3>Token: <b>${T.xu}</b><br>${GIO()?"🔥 Đang giờ vàng, còn "+p+" phút":"Giờ vàng sau "+p+" phút"}<br>Chuỗi hạ quái: ${chain} (thưởng ở 25, 50, 100)<br>Tuần này: <b>${T.we||0}</b> token<br>${MOC.map(([n,t])=>`${T.nhan?.[n]?"✅":"▫️"} ${n}: ${t}`).join("<br>")}<br>${b("ai",on?"Rời ải":"Vào ải Niên Thú")}${T.mai?b("mai",T.maiOn?"Tắt aura mai":"Bật aura mai"):""}${b("x","Đóng")}</div>`};
+const an=()=>{bang.hidden=true;bang.style.display="none"};an();
+bang.onclick=e=>{const a=e.target.dataset.a;if(e.target==bang||a=="x")return an();if(a=="mai"){T.maiOn^=1;save();ve()}
+if(a=="ai"){an();if(on)return dung("Đã rời ải.");if(guest())return say("Chỉ chủ phòng mở được ải");for(const e of pool)tat(e);on=true;wave=0;wait=0;dot()}};
+const tuong=makeNpc("Tướng Canh Ải (cày token)","#ff8c00",0x9d0208,X+8,Zt+12);tuong.position.y=0;tuong.userData.txt="⚔️ Cày token";tuong.userData.cay=1;NPCS.push(tuong);
+const noi=$("npc").onclick;$("npc").onclick=e=>{if(near&&near.userData.cay){bang.hidden=false;return ve()}noi&&noi(e)}}
+// Shop sự kiện: nút cạnh Túi đồ, có ảnh xem trước và hiệu ứng
+{const sh=document.createElement("div");sh.id="shop";sh.hidden=true;document.body.append(sh);
+document.head.insertAdjacentHTML("beforeend",`<style>#shop{position:fixed;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;background:#000a;touch-action:auto;overflow:hidden}#shop[hidden]{display:none}
+#shop>div{width:min(520px,calc(100% - 24px));max-height:88vh;overflow-y:auto;touch-action:pan-y;padding:12px;border:3px solid #ffd60a;border-radius:14px;background:radial-gradient(circle at 50% 0,#b3121f,#5a050d);box-shadow:0 0 26px #ffd60a99;color:#ffe9a8;font:600 13px system-ui;text-align:center;animation:spop .45s cubic-bezier(.2,1.5,.4,1)}
+#shop h2{margin:0;font:700 22px Georgia,serif;color:#ffd60a;animation:ssang 1.2s ease-in-out infinite alternate}#shop h3{margin:10px 0 6px}
+#shop .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+#shop button{margin:0;padding:5px;border:2px solid #ffd60a88;border-radius:10px;background:#3b0a10;color:#fff;font:600 12px system-ui;touch-action:pan-y}
+#shop button.on{border-color:#38d000;box-shadow:0 0 12px #38d000}#shop button:active{transform:scale(.93)}
+#shop canvas{display:block;width:100%;height:110px;object-fit:contain;border-radius:8px;background:radial-gradient(circle,#ffd60a66,#0000 70%)}
+#shop i{position:absolute;top:-30px;font-style:normal;pointer-events:none;z-index:1;animation:sroi linear infinite}
+@keyframes spop{from{transform:scale(.5);opacity:0}}@keyframes ssang{to{text-shadow:0 0 14px #ffd60a}}@keyframes snhun{to{transform:translateY(-4px) scale(1.04)}}@keyframes sroi{to{transform:translateY(110vh) rotate(360deg)}}</style>`);
+for(const n of["pointerdown","pointermove","pointerup","touchstart","touchmove"])sh.addEventListener(n,e=>e.stopPropagation());
+const GOODS=[["s",0,"Kiếm Thần",50000],["b",0,"Sách Ánh Sáng",20000]];
+// mô hình 3D thật của từng món (không kèm người), tự xoay
+let R3,sc,cam,models={},raf=0,last=0;
+const init=()=>{if(R3)return;R3=new THREE.WebGLRenderer({alpha:true,antialias:true});R3.setSize(180,180);sc=new THREE.Scene();cam=new THREE.PerspectiveCamera(30,1,.1,50);cam.position.set(0,1.3,6);cam.lookAt(0,0,0);sc.add(new THREE.HemisphereLight(0xffffff,0x555566,1));const d=new THREE.DirectionalLight(0xffffff,.6);d.position.set(2,3,4);sc.add(d)};
+// canh giữa và phóng cho vừa khung
+const fit=g=>{const bx=new THREE.Box3().setFromObject(g),c=bx.getCenter(new THREE.Vector3()),z=bx.getSize(new THREE.Vector3());g.position.sub(c);const w=new THREE.Group(),h=new THREE.Group();h.add(g);h.scale.setScalar(2.5/Math.max(z.x,z.y,z.z));w.add(h);return w};
+const worn=(k,id)=>{const om=T.mu,oa=T.ao;T.mu=k=="mu"?id:"";T.ao=k=="ao"?id:"";mac();P.updateMatrixWorld(true);const g=new THREE.Group(),inv=new THREE.Matrix4().copy(P.matrixWorld).invert();
+for(const m of wear){const n=new THREE.Mesh(m.geometry.clone(),m.material.clone());new THREE.Matrix4().multiplyMatrices(inv,m.matrixWorld).decompose(n.position,n.quaternion,n.scale);g.add(n)}T.mu=om;T.ao=oa;mac();return g};
+const book=col=>{const g=new THREE.Group(),part=(w,h,d,c,x,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:c}));m.position.set(x,0,z);g.add(m)};part(.45,.55,.14,col,0,0);part(.42,.5,.1,0xfff3d0,.03,0);part(.45,.55,.02,col,0,.07);part(.14,.14,.02,0xffffff,0,.085);return g};
+const model=key=>{if(models[key])return models[key];const[k,id]=key.split(":");let g;if(k=="s"){g=new THREE.Group();g.add(window.sword3d());g.rotation.z=-.6}else g=k=="b"?book(BOOKS[id][2]):worn(k,id);return models[key]=fit(g)};
+const spin=t=>{if(sh.hidden){raf=0;return}raf=requestAnimationFrame(spin);if(t-last<66)return;last=t;
+for(const cv of sh.querySelectorAll("canvas")){const m=model(cv.dataset.m);m.rotation.y=t/900;sc.add(m);R3.render(sc,cam);const x=cv.getContext("2d");x.clearRect(0,0,180,180);x.drawImage(R3.domElement,0,0,180,180);sc.remove(m)}};
+const card=(attr,key,name,price,on)=>`<button ${attr} class="${on?"on":""}"><canvas width="180" height="180" data-m="${key}"></canvas>${name}<br><span style="color:#ffd60a">${price}</span></button>`;
+const show=()=>{const top=sh.querySelector("div")?.scrollTop||0,again=!sh.hidden;
+const hat=(t,k)=>`<h3>${t}</h3><div class="g">`+Object.entries(IT).filter(([,v])=>v[1]==k).map(([id,v])=>card(`data-i="${id}"`,k+":"+id,v[0],T[k]==id?"Đang mặc":T.own[id]?"Bấm để mặc":v[2]+" token",T[k]==id)).join("")+"</div>";
+sh.innerHTML=`<div><h2>🏮 Shop Tết 🏮</h2>Token Tết: <b>${T.xu}</b> · Tiền: <b>${D.gold}đ</b>`+hat("Mũ","mu")+hat("Skin áo","ao")+`<h3>Kiếm và sách</h3><div class="g">`+GOODS.map(([type,i,name,c,col],n)=>{const has=type=="s"?!!D.sword:i in D.books;return card(`data-g="${n}"`,type+":"+i,name,has?"Đã có":c+"đ",has)}).join("")+`</div><br><button data-x="1">Đóng</button></div>`+[...Array(14)].map((_,n)=>`<i style="left:${n*7.3}%;animation-duration:${3+n%4}s;animation-delay:-${n*.7}s">${n%2?"🌸":"🏵️"}</i>`).join("");
+const b=sh.firstChild;if(again)b.style.animation="none";b.scrollTop=top;init();if(!raf)raf=requestAnimationFrame(spin)};
+const no=el=>{say("Chưa đủ tiền");el.animate([0,-7,7,-5,5,0].map(x=>({transform:`translateX(${x}px)`})),{duration:350})};
+const boom=e=>{sfx("win");for(let n=0;n<18;n++){const c=document.createElement("b");c.textContent=["✨","🎉","🧧","🪙"][n%4];c.style.cssText=`position:fixed;z-index:46;pointer-events:none;left:${e.clientX}px;top:${e.clientY}px`;document.body.append(c);const a=n/18*6.28,r=60+Math.random()*80;c.animate([{transform:"none",opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r}px) scale(1.6)`,opacity:0}],{duration:800,easing:"ease-out"}).onfinish=()=>c.remove()}};
+sh.onclick=e=>{if(e.target==sh){sh.hidden=true;return}const q=e.target.closest("button");if(!q)return;const d=q.dataset;if(d.x){sh.hidden=true;return}
+if(d.i){const[name,k,c]=IT[d.i];if(!T.own[d.i]){if(T.xu<c){say("Chưa đủ token Tết");return q.animate([{transform:"translateX(-7px)"},{transform:"translateX(7px)"},{transform:"none"}],{duration:300})}T.xu-=c;T.own[d.i]=1;T[k]=d.i;boom(e);say("Đã mua "+name)}else{T[k]=T[k]==d.i?"":d.i;sfx("tick")}mac()}
+else if(d.g){const[type,i,name,c]=GOODS[d.g];if(type=="s"?D.sword:i in D.books)return;if(D.gold<c)return no(q);D.gold-=c;if(type=="s"){D.sword=1;hud()}else D.books[i]=0;boom(e);say("Đã mua "+name)}
+else return;save();show()};
+const sb=document.createElement("button");sb.id="shopBtn";sb.textContent="Shop";sb.onclick=()=>{$("msg").style.zIndex=47;sh.hidden=false;show()};$("bBtn").after(sb)}
 const od=makeNpc("Ông Đồ (sự kiện Tết)","#ffd60a",0xc1121f,X-8,Zt+7);od.position.y=0;od.userData.txt="🧧 Sự kiện Tết";od.userData.tet=1;NPCS.push(od);
 const talk=$("npc").onclick;$("npc").onclick=e=>{if(near&&near.userData.tet)return open();talk&&talk(e)};
 // sạp Tết
@@ -3602,7 +3694,7 @@ new MutationObserver(fill).observe($("qm"),{childList:true,subtree:true});
 // HÁI LỘC: cây lộc cạnh sạp, mỗi ngày 1 quẻ
 const lx=X+8,lz=Zt+9;tree(lx,lz,0xffd60a);
 for(let i=0;i<8;i++)deco(B(.3,.55,.05),0xe5232d,lx+Math.cos(i*.8)*1.3,2.6+(i%3)*.4,lz+Math.sin(i*.8)*1.3);
-const QUE=[["Đại cát: sát thương +25% trong 5 phút","dmg"],["Tài lộc: hạ quái thêm $100 trong 5 phút","tien"],["Bình an: tự hồi máu trong 5 phút","mau"],["Phát tài: nhận ngay 30 xu Tết","xu"]];
+const QUE=[["Đại cát: sát thương +25% trong 5 phút","dmg"],["Tài lộc: hạ quái thêm 100đ trong 5 phút","tien"],["Bình an: tự hồi máu trong 5 phút","mau"],["Phát tài: nhận ngay 30 token Tết","xu"]];
 const buff=k=>T.buff==k&&Date.now()<T.bt;
 const mk=(css)=>{const b=document.createElement("button");b.className="tbtn";b.style.top=css;b.hidden=true;document.body.append(b);return b};
 const loc=mk("38%");loc.textContent="🌿 Hái lộc";
@@ -3617,7 +3709,7 @@ label(tt,"Thần Tài","#ffd60a");S.add(tt);
 let tx=X+35,tz=Zt-25,n=0,stun=0,prev=performance.now();
 const dap=mk("46%");dap.textContent="💰 Đập Thần Tài";
 dap.onclick=()=>{if(Date.now()<stun)return;stun=Date.now()+900;n++;const x=n>=5?35:5;T.xu+=x;D.gold+=x*40;sfx("drop");burst(new V(tx,H(tx,tz)+2.5,tz),0xffd60a,n>=5?50:22);
-if(n>=5){T.tt=today();n=0;say("Mưa xu! +"+x+" xu. Thần Tài hẹn mai gặp lại")}else say("Trúng "+n+"/5, +"+x+" xu");save()};
+if(n>=5){T.tt=today();n=0;say("Mưa xu! +"+x+" xu. Thần Tài hẹn mai gặp lại")}else say("Trúng "+n+"/5, +"+x+" token");save()};
 (function chay(now){requestAnimationFrame(chay);const dt=Math.min(.05,Math.max(0,((now||prev)-prev)/1000));prev=now||prev;
 const on=T.tt!=today();tt.visible=on;const dx=tx-P.position.x,dz=tz-P.position.z,d=Math.hypot(dx,dz)||1;
 dap.hidden=!on||!($("start").style.display=="none")||d>5;loc.hidden=!($("start").style.display=="none")||Math.hypot(P.position.x-lx,P.position.z-lz)>6;
@@ -3646,7 +3738,7 @@ nutMo.onclick=()=>{if(!gan||gan.off)return;gan.off=performance.now()+90000;const
 function mo(vang){const R=Math.random,xu=vang?25+(R()*16|0):2+(R()*8|0),tien=vang?2000:200+(R()*4|0)*100,phao=vang?3:R()<.3?1:0;
 T.xu+=xu;D.gold+=tien;T.phao+=phao;save();hud();sfx("tick");
 document.getElementById("molx")?.remove();const o=document.createElement("div");o.id="molx";if(vang)o.className="vang";
-o.innerHTML=`<div class="bao"><div class="the">🪙 +${xu} xu Tết<br>💵 +$${tien}${phao?`<br>🧨 +${phao} pháo`:""}</div><div class="than">TẾT</div><div class="nap"></div></div><button>Mở</button>`;
+o.innerHTML=`<div class="bao"><div class="the">🪙 +${xu} token Tết<br>💵 +${tien}đ${phao?`<br>🧨 +${phao} pháo`:""}</div><div class="than">TẾT</div><div class="nap"></div></div><button>Mở</button>`;
 for(const n of["pointerdown","pointermove","pointerup","touchstart","touchmove"])o.addEventListener(n,e=>e.stopPropagation());
 document.body.append(o);const b=o.querySelector("button");
 b.onclick=()=>{if(o.classList.contains("on"))return o.remove();o.classList.add("on");b.textContent="Nhận";sfx("lvup");
@@ -3660,18 +3752,19 @@ dua.onclick=()=>{k=1;bd=performance.now();dat(k);vong.visible=true;say("Chạy q
 setInterval(()=>{const gan=($("start").style.display=="none")&&Math.hypot(P.position.x-CP[0].x,P.position.z-CP[0].z)<8;dua.hidden=k>=0||!gan;gio.hidden=k<0;if(k<0){vong.visible=true;dat(0)}if(k<0||window.paused)return;
 const s=(performance.now()-bd)/1000,c=CP[k%10],d=Math.hypot(P.position.x-c.x,P.position.z-c.z);gio.textContent=`Vòng ${k}/10, ${s.toFixed(0)}s, còn ${Math.round(d)} m`;
 if(s>60){k=-1;vong.visible=false;return say("Hết giờ, quay lại vạch đầu để đua lại")}
-if(d<4.5){sfx("tick");if(++k>10){k=-1;vong.visible=false;const moi=!T.kl||s<T.kl;if(moi)T.kl=s;const x=T.dua==today()?0:40;T.dua=today();T.xu+=x;say(`Về đích ${s.toFixed(1)}s${moi?", kỷ lục mới!":""}${x?" +40 xu":""}`);sfx("lvup");save()}else dat(k%10)}},100);
+if(d<4.5){sfx("tick");if(++k>10){k=-1;vong.visible=false;const moi=!T.kl||s<T.kl;if(moi)T.kl=s;const x=T.dua==today()?0:40;T.dua=today();T.xu+=x;say(`Về đích ${s.toFixed(1)}s${moi?", kỷ lục mới!":""}${x?" +40 token":""}`);sfx("lvup");save()}else dat(k%10)}},100);
 // NPC BẢNG TIN: tổng hợp nội dung sự kiện
 const tin=makeNpc("Bé Mai (tin Tết 2027)","#ff8fb1",0xff5d8f,X+1,Zt+12);tin.position.y=0;tin.userData.txt="📜 Xem tin sự kiện";tin.userData.tin=1;NPCS.push(tin);
 const bt=document.createElement("div");bt.id="tintet";bt.hidden=true;
 const MUC=[["🧧 Lì xì","Có 40 bao nằm dưới đất quanh làng (3 bao vàng quà lớn), lại gần bấm Mở. Bao do quái rơi thì mở trong Túi đồ."],
-["🐲 Boss Niên Thú","Ở cách làng một đoạn. Ném pháo phá giáp 8 giây. Hạ được: 80 xu, 3 pháo, $5000."],
+["🐲 Boss Niên Thú","Ở cách làng một đoạn. Ném pháo phá giáp 8 giây. Hạ được: 80 token, 3 pháo, 5000đ."],
 ["💰 Săn Thần Tài","Đuổi kịp và đập 5 lần, mỗi ngày một lượt."],
 ["🌿 Hái lộc","Cây lộc cạnh sạp Tết, mỗi ngày một quẻ."],
-["🦁 Đua lân","Từ vòng vàng, chạy 10 vòng trong 60 giây. Thưởng 40 xu một lần mỗi ngày."],
+["🦁 Đua lân","Từ vòng vàng, chạy 10 vòng trong 60 giây. Thưởng 40 token một lần mỗi ngày."],
 ["🍱 Gói bánh chưng","5 lá dong, 5 nếp, 3 đậu ở chỗ Ông Đồ. Được 1 bánh để hồi đầy máu và năng lượng."],
-["📅 Quà mỗi ngày","Điểm danh 7 ngày ở chỗ Ông Đồ. Hạ 20 quái được 20 xu."],
-["👘 Phụ kiện","Khăn đóng, nón lá, mũ lân, mũ Thần Tài, áo dài đỏ, vàng, lam. Đổi bằng xu Tết."]];
+["📅 Quà mỗi ngày","Điểm danh 7 ngày ở chỗ Ông Đồ. Hạ 20 quái được 20 token."],
+["⚔️ Cày token","Gặp Tướng Canh Ải: ải Niên Thú, giờ vàng mỗi 30 phút, tinh anh bao đỏ, chuỗi hạ quái, mốc tuần."],
+["👘 Phụ kiện","Khăn đóng, nón lá, mũ lân, mũ Thần Tài, áo dài đỏ, vàng, lam. Đổi bằng token Tết."]];
 bt.innerHTML=`<div><h3>Tết 2027</h3><p>Lunar New Year 2027, sự kiện từ 30/1 đến 20/2</p>`+MUC.map(([a,b])=>`<section><b>${a}</b><br>${b}</section>`).join("")+`<button>Đóng</button></div>`;
 document.body.append(bt);
 for(const n of["pointerdown","pointermove","pointerup","touchstart","touchmove"])bt.addEventListener(n,e=>e.stopPropagation());
@@ -3692,3 +3785,13 @@ const noi=$("npc").onclick;$("npc").onclick=e=>{if(near&&near.userData.tin){bt.h
 #molx i{position:absolute;left:50%;top:50%;font-style:normal;font-size:22px;opacity:0;pointer-events:none;animation:lxbay 1.1s ease-out forwards}
 @keyframes lxvao{from{transform:scale(0) rotate(-30deg)}}@keyframes lxrung{50%{transform:rotate(4deg) scale(1.04)}}@keyframes lxbay{10%{opacity:1}to{transform:translate(var(--x),var(--y)) rotate(300deg);opacity:0}}</style>
 </body></html>
+
+<script>
+// Cài đặt: chế độ PC + nhạc. Menu chính: Tài Khoản
+{const panel=document.querySelector("#caidat>div");
+for(const b of[...document.querySelectorAll("#side button")])if(/^(Chế độ PC|Nhạc)/.test(b.textContent)){b.style.cssText="";panel.insertBefore(b,panel.lastElementChild)}
+window.taiKhoan=()=>{const w=document.createElement("div");w.style.cssText="position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#05090af2;color:#e8e2cf;font:600 16px system-ui";
+const add=(tag,t,f)=>{const n=document.createElement(tag);n.textContent=t;if(f){n.onclick=f;n.style.cssText="width:min(280px,80%);padding:11px;border-radius:8px;border:1px solid #7fd1c4;background:#1d3f72;color:#fff;font:inherit"}w.append(n)};
+const on=window.account?.in;add("h2","Tài Khoản");add("div",on?"Bạn đã đăng nhập":"Bạn chưa đăng nhập");
+add("button",on?"Đăng xuất":"Đăng nhập",()=>window.account?.out());add("button","Đóng",()=>w.remove());document.body.append(w)}}
+</script>
