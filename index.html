@@ -711,7 +711,7 @@ E.forEach(e=>{const dx=e.g.position.x-P.position.x,dz=e.g.position.z-P.position.
 if(d<r&&(k!="atk"||dx*Math.sin(P.rotation.y)+dz*Math.cos(P.rotation.y)>0))hit(e,dmg()*m)})}
 const dash=()=>{if(window.guardLock||cine||act||deadT||ride||cd.dash>0)return;if(en<15)return say("Hết năng lượng");en-=15;dashT=.3;window.MV&&MV.startDash();sfx("whoosh")};
 $("dash").onpointerdown=dash;addEventListener("keydown",e=>{if(e.code=="KeyQ"&&!e.repeat)dash()});
-const jump=()=>{if(!window.guardLock&&!cine&&!act&&P.position.y<=(window.fl||0)+.01){vy=window.gan?19:race()[6];sfx("whoosh")}};
+const jump=()=>{if(!window.guardLock&&!cine&&!act&&P.position.y<=(window.fl||0)+.01){vy=window.gan?19:race()[6];sfx("whoosh");ring(P.position,2.2,0xffffff);burst(P.position,0xd9c9a3,8)}};
 ["atk","s3","s4"].forEach(k=>$(k).onpointerdown=()=>attack(k));$("jump").onpointerdown=jump;
 
 function uppercut(dt){const a=act,e=a.e;a.t+=dt;
@@ -840,9 +840,20 @@ const raceBtn=document.createElement("button");raceBtn.textContent="Tộc";raceB
 raceBtn.onclick=()=>{startUI();$("start").style.display="flex"};$("side").append(raceBtn);
 dress();hp=maxHp();startUI();
 let flying=false;const wings=new THREE.Group();wings.visible=false;P.add(wings);
-for(const d of [-1,1])for(let k=0;k<4;k++){const m=new THREE.Mesh(new THREE.BoxGeometry(2.2-k*.35,.18,.05),lightMat(k%2?0xffffff:0xffe066,.8));m.position.set(d*(1.3-k*.12),2.4-k*.32,-.45);m.rotation.z=d*(.5-k*.22);wings.add(m)}
+for(const d of[-1,1])for(const[len,w,ang,y]of[[3.6,.3,.55,2.5],[2.8,.22,.18,2.1],[2,.18,-.35,1.7]])for(const[sc,c,o]of[[1,0xffc400,.75],[.45,0xffffff,1]]){const g=new THREE.ConeGeometry(w*sc,len,4).rotateZ(-Math.PI/2).translate(len/2,0,0),m=new THREE.Mesh(g,lightMat(c,o));m.scale.z=.25;m.position.set(d*.35,y,-.45-(sc<1?.05:0));m.rotation.z=d>0?ang:Math.PI-ang;wings.add(m)}
+// vệt sáng dài, vạch tốc độ, nhún khi cất cánh
+let flyT=0,leaned=0,fv=0,flAlt=0,climb=0;const fov0=C.fov;const TL=48,trails=[-1,1].map(d=>{const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(new Float32Array(TL*6),3));const col=new Float32Array(TL*6),ix=[];for(let i=0;i<TL;i++){const f=Math.pow(1-i/TL,1.5);col.set([f,f*.85,f*.35,f,f*.85,f*.35],i*6);if(i<TL-1){const a=i*2;ix.push(a,a+1,a+2,a+1,a+3,a+2)}}g.setAttribute("color",new THREE.BufferAttribute(col,3));g.setIndex(ix);const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));m.frustumCulled=false;m.visible=false;return{d,m,pts:[]}});
+const streaks=Array.from({length:14},()=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.04,.04,2.6),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.6,depthWrite:false}));m.visible=false;return m});
+let added=0,flLast=0;requestAnimationFrame(function fr(now){requestAnimationFrame(fr);const dt=Math.min(.05,(now-flLast)/1000);flLast=now;if(!added){added=1;for(const t of trails)S.add(t.m);S.add(...streaks)}
+const on=flying&&!cine,y=P.rotation.y,fx=Math.sin(y),fz=Math.cos(y),p=P.position,h=H(p.x,p.z)+p.y;
+if(!flying){fv=Math.max(0,fv-dt*2);climb=0}const fov=fov0+(cine?0:fv*35);if(Math.abs(C.fov-fov)>.05){C.fov+=(fov-C.fov)*Math.min(1,dt*6);C.updateProjectionMatrix()}
+for(const t of trails){if(!on){t.pts.length=0;t.m.visible=false;continue}for(const q of t.pts){q[0]-=fx*22*dt;q[2]-=fz*22*dt}t.pts.unshift([p.x+fz*t.d*2.8-fx*.3,h+2.6,p.z-fx*t.d*2.8-fz*.3]);if(t.pts.length>TL)t.pts.pop();const a=t.m.geometry.attributes.position;for(let i=0;i<TL;i++){const q=t.pts[Math.min(i,t.pts.length-1)],w=.28*(1-i/TL);a.setXYZ(i*2,q[0]+fz*w,q[1],q[2]-fx*w);a.setXYZ(i*2+1,q[0]-fz*w,q[1],q[2]+fx*w)}a.needsUpdate=true;t.m.visible=true}
+for(const m of streaks){if(!on||fv<.25){m.visible=false;continue}const u=m.userData;if(!m.visible||(u.z-=(30+70*fv)*dt)<-14){u.x=(Math.random()-.5)*18;u.y=Math.random()*7-1;u.z=8+Math.random()*14}m.visible=true;m.position.set(p.x+fz*u.x+fx*u.z,h+u.y,p.z-fx*u.x+fz*u.z);m.rotation.y=y}
+if(on&&Date.now()-flyT>300){P.rotation.order="YXZ";P.rotation.x+=(.15+fv*1.05-climb*.6-P.rotation.x)*.12;leaned=1}else if(leaned){P.rotation.x=0;leaned=0}});
+// sóng đáp đất: nhiều vòng lan rộng + bụi
+window.landFx=big=>{const p=P.position;ring(p,big?7:2.5,0xffffff);if(!big)return;setTimeout(()=>ring(p,10,0x9fd8ff),90);setTimeout(()=>ring(p,13,0xffffff),200);burst(p,0xd9c9a3,22);shk=.5;sfx("boom")};
 const canFly=()=>held==2&&D.use==0&&!deadT&&!ride&&Object.keys(D.books).length>0;
-function toggleFly(){if(cine||act||!canFly())return;if(!flying&&en<10)return say("Hết năng lượng");flying=!flying;sfx("whoosh");ring(P.position,3,0xffe066)}
+function toggleFly(){if(cine||act||!canFly())return;if(!flying&&en<10)return say("Hết năng lượng");flying=!flying;sfx("whoosh");if(flying){flyT=Date.now();flAlt=0;fv=0;ring(P.position,3,0xffe066);burst(P.position,0xffe066,16)}else{vy=-30;window.fromFly=1}}
 $("fly").onpointerdown=toggleFly;addEventListener("keydown",e=>{if(e.code=="KeyF"&&!e.repeat)toggleFly()});
 const bossBar=document.createElement("div");bossBar.style.cssText="position:fixed;left:25%;width:50%;top:calc(52px + env(safe-area-inset-top,0px));height:18px;background:#000a;border:1px solid #fff8;display:none;pointer-events:none;z-index:1";
 bossBar.innerHTML='<i style="position:absolute;left:0;top:0;bottom:0;background:#d00"></i><span style="position:relative;display:block;text-align:center;color:#fff;font:bold 12px/18px system-ui"></span>';document.body.append(bossBar);
@@ -954,11 +965,12 @@ if(cine)movie(dt);else{
 let x=jx+(key.KeyD|0)-(key.KeyA|0),y=jy+(key.KeyS|0)-(key.KeyW|0),l=window.guardLock?0:Math.hypot(x,y);
 if(HORSE.on){HORSE.drive(x,y,l,dt);l=0}
 if(act)act.light?act.light(dt):uppercut(dt);else{
-if(l>.1){const s=7.25*race()[5]*(awake>0?aw_()[2]:1)*(ride==2?6:ride?1.7:flying?1.8:running?2:1)*dt/Math.max(1,l),dx=(x*Math.cos(yaw)+y*Math.sin(yaw))*s,dz=(y*Math.cos(yaw)-x*Math.sin(yaw))*s;
+if(l>.1){const s=7.25*race()[5]*(awake>0?aw_()[2]:1)*(ride==2?6:ride?1.7:flying?1.8+5*fv:running?2:1)*dt/Math.max(1,l),dx=(x*Math.cos(yaw)+y*Math.sin(yaw))*s,dz=(y*Math.cos(yaw)-x*Math.sin(yaw))*s;
 const can=(x,z)=>!deadT&&(ride==1?isSea(x,z):land(x,z))&&(!wall(x,z)||wall(P.position.x,P.position.z));if(can(P.position.x+dx,P.position.z))P.position.x+=dx;if(can(P.position.x,P.position.z+dz))P.position.z+=dz;window.MV?MV.face(dx,dz):P.rotation.y=Math.atan2(dx,dz)}
-if(flying){vy=0;P.position.y+=(7-P.position.y)*Math.min(1,dt*4)}else{vy-=25*dt;const f=window.roofAt?roofAt():0,y0=P.position.y,fl=window.fl=f&&y0>=f-1.2?f:0;P.position.y=Math.max(fl,y0+vy*dt);if(fl&&P.position.y==fl&&vy<0)vy=0}swing=Math.max(0,swing-dt);
+if(flying){vy=0;const q=P.position,g=H(q.x,q.z),mv=l>.1;fv=mv?Math.min(1,fv+dt/1.8):Math.max(0,fv-dt/.7);
+if(Date.now()-flyT>300){const look=.45-pitch;climb=mv&&Math.abs(look)>.2?Math.max(-1,Math.min(1,(look-Math.sign(look)*.2)*1.3)):0;if(!flAlt)flAlt=g+q.y+8;flAlt=Math.max(g+3,Math.min(g+90,flAlt+climb*(12+28*fv)*dt));q.y+=(flAlt-g-q.y)*Math.min(1,dt*5)}}else{vy-=25*dt;const f=window.roofAt?roofAt():0,y0=P.position.y,fl=window.fl=f&&y0>=f-1.2?f:0;P.position.y=Math.max(fl,y0+vy*dt);if(fl&&P.position.y==fl&&vy<0)vy=0}swing=Math.max(0,swing-dt);
 let q=IDLE;
-if(flying&&!swing)q=l>.1?{chest:[.8],neck:[-.6],sL:[-2.9],sR:[-2.9],lL:[.3],lR:[.5]}:{y:Math.sin(t*3)*.08,sL:[0,0,.7],sR:[0,0,-.7],lL:[-.3],kL:[.6]};
+if(flying&&!swing)q=Date.now()-flyT<300?{y:-.7,chest:[.6],sL:[.6,0,.9],sR:[.6,0,-.9],lL:[-1.3],lR:[-1.3],kL:[2],kR:[2]}:l>.1?{chest:[.1],neck:[-.7],sL:[.5,0,.45],sR:[.5,0,-.45],lL:[.1],lR:[.35],kR:[.5]}:{y:Math.sin(t*3)*.08,sL:[0,0,.7],sR:[0,0,-.7],lL:[-.3],kL:[.6]};
 else if(swing)q=combo%3==0?KR:combo%3==1?PR:PL;
 else if(P.position.y>0)q=window.MV?MV.air(dt,l):IDLE;
 else if(window.MV)q=MV.loco(dt,l);
@@ -3124,7 +3136,7 @@ const marks=new Map(),markG=new THREE.OctahedronGeometry(.35),markM=new THREE.Me
 let last=performance.now(),air=0,walk=0,px=P.position.x,pz=P.position.z,wasDash=0,slow=0,chk=0,chirp=0,beat=0,beatN=0;
 function tick(now){requestAnimationFrame(tick);const dt=Math.min(.05,(now-last)/1000);last=now;if(window.paused)return;
  ambient();crouch-=dt;const p=P.position,h=H(p.x,p.z),moved=Math.hypot(p.x-px,p.z-pz);px=p.x;pz=p.z;const ground=p.y<.05&&!ride&&!flying&&!deadT;
- if(p.y>.6&&!ride&&!flying)air=1;else if(air&&ground){air=0;crouch=.16;const k=surf(h);puff(p.x,h,p.z,k,14,6);noiseHit("lowpass",600,.4,.18)}
+ if(p.y>.6&&!ride&&!flying)air=1;else if(air&&ground){air=0;const big=window.fromFly;window.fromFly=0;crouch=big?.4:.22;window.landFx?.(big);const k=surf(h);puff(p.x,h,p.z,k,14,6);noiseHit("lowpass",600,.4,.18)}
  if(ground&&moved<5){walk+=moved;if(walk>2.6){walk=0;const k=surf(h);puff(p.x,h,p.z,k,k=="water"?10:4,k=="water"?4:2);noiseHit(k=="stone"?"highpass":"lowpass",{grass:900,sand:500,stone:2200,water:1800}[k],k=="water"?.3:.16,k=="water"?.2:.09)}}
  // báo đòn + né chuẩn
  const dashing=dashT>0,started=dashing&&!wasDash;wasDash=dashing;let boss=null,dodged=false;
