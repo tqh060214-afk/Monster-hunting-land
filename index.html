@@ -93,6 +93,8 @@ const R=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performanc
 const S=new THREE.Scene();S.background=new THREE.Color(0x8fc0ee);S.fog=new THREE.Fog(0x8fc0ee,90,300);
 const C=new THREE.PerspectiveCamera(60,1,.3,450);
 function size(){R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()}onresize=size;size();
+// tự chỉnh lại khung hình nếu trình duyệt đổi cỡ mà không báo resize
+setInterval(()=>{const v=R.getSize(new THREE.Vector2());if(innerWidth&&innerHeight&&(v.x!==innerWidth||v.y!==innerHeight))size()},300);
 S.add(new THREE.HemisphereLight(0xffffff,0x445533,.7));
 const sun=new THREE.DirectionalLight(0xffffff,.7);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
 Object.assign(sun.shadow.camera,{left:-25,right:25,top:25,bottom:-25});S.add(sun,sun.target);
