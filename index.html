@@ -256,7 +256,7 @@ const zoneOf=(x,z)=>{let b=0,d=1e9;PITS.forEach((a,i)=>a.forEach(q=>{const r=Mat
 let msgT=0;function say(t){$("msg").textContent=t;msgT=2}
 function hud(){$("hud").innerHTML=`<div class="sb"><i style="width:${Math.max(0,hp/maxHp()*100)}%;background:#2f9e28"></i><span>Máu ${Math.ceil(hp)}/${Math.round(maxHp())}</span></div>${D.race>=0?`<div class="sb" id="rg" style="pointer-events:auto"><i id="rgi" style="width:${rage}%;background:${rage>=100?"#ff9f1c":"#7b2cbf"}"></i><span>${awake>0?"Thức tỉnh · Nộ "+Math.floor(rage)+"%":rage>=100?"⚡ Chạm để thức tỉnh":"Nộ "+Math.floor(rage)+"%"}</span></div>`:""}<div class="sb"><i id="enb" style="width:${en/maxEn()*100}%;background:#1d7fd1"></i><span>Năng lượng <b id="ent">${Math.floor(en)}</b>/${maxEn()}</span></div>`;
 $("lv").innerHTML=`<b class="money">${D.gold}đ</b><br>Lv. ${D.lv}<div class="bar"><i style="width:${D.lv>=MAX?100:D.xp/need()*100}%;background:#c44dff"></i></div>${D.lv>=MAX?"CẤP TỐI ĐA":D.xp+"/"+need()+" XP"}`;
-const z=Z[zone],q=D.q;$("quest").innerHTML=`${z[0]} (Lv ${z[4]}+)<br>${q?`Hạ ${Z[q.z]?.[3]||"quái"} ${q.n}/${q.need}`:"Chưa nhận nhiệm vụ"}<br>Trang sách: ${D.pg}`}
+const z=Z[zone],q=D.q;$("quest").innerHTML=`${z[0]} (Lv ${z[4]}+)<br>${q?`Hạ ${Z[q.z]?.[3]||"quái"} ${q.n}/${q.need}`:"Chưa nhận nhiệm vụ"}<br>${window.storyLine?window.storyLine()+"<br>":""}Trang sách: ${D.pg}`}
 const ST=[["str","Cận chiến","#ff7b7b"],["kiem","Kiếm","#ffb347"],["vit","Phòng thủ","#6ea8ff"],["mag","Sách phép","#d08cff"]];
 function menu(){const c=300*(D.fist+1);$("menu").innerHTML=hd("CHỈ SỐ · "+race()[0])+ST.map(([k,n,col])=>`<div class="st"><b style="color:${col}">${n}</b><span>${D[k]}/${MAX}</span><button data-s="${k}" ${D.pts&&D[k]<MAX?"":"disabled"}>${D[k]<MAX?"+":"MAX"}</button><button data-s="${k}" data-n="10" ${D.pts&&D[k]<MAX?"":"disabled"}>+10</button></div>`).join("")+`<div class="st"><b>Điểm còn: ${D.pts}</b><button class="rf" data-r="1">Hoàn điểm</button></div><button data-f="1" ${D.gold<c?"disabled":""}>Luyện vũ khí cấp ${D.fist+1}: ${c}đ</button>`}
 $("menuBtn").onclick=()=>{menu();pop("menu",1)};
@@ -842,7 +842,7 @@ dress();hp=maxHp();startUI();
 let flying=false;const wings=new THREE.Group();wings.visible=false;P.add(wings);
 for(const d of[-1,1])for(const[len,w,ang,y]of[[3.6,.3,.55,2.5],[2.8,.22,.18,2.1],[2,.18,-.35,1.7]])for(const[sc,c,o]of[[1,0xffc400,.75],[.45,0xffffff,1]]){const g=new THREE.ConeGeometry(w*sc,len,4).rotateZ(-Math.PI/2).translate(len/2,0,0),m=new THREE.Mesh(g,lightMat(c,o));m.scale.z=.25;m.position.set(d*.35,y,-.45-(sc<1?.05:0));m.rotation.z=d>0?ang:Math.PI-ang;wings.add(m)}
 // vệt sáng dài, vạch tốc độ, nhún khi cất cánh
-let flyT=0,leaned=0,fv=0,flAlt=0,climb=0;const fov0=C.fov;const TL=48,trails=[-1,1].map(d=>{const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(new Float32Array(TL*6),3));const col=new Float32Array(TL*6),ix=[];for(let i=0;i<TL;i++){const f=Math.pow(1-i/TL,1.5);col.set([f,f*.85,f*.35,f,f*.85,f*.35],i*6);if(i<TL-1){const a=i*2;ix.push(a,a+1,a+2,a+1,a+3,a+2)}}g.setAttribute("color",new THREE.BufferAttribute(col,3));g.setIndex(ix);const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));m.frustumCulled=false;m.visible=false;return{d,m,pts:[]}});
+let flyT=0,leaned=0,fv=0,flAlt=0,climb=0,flY=0,lift=0;const fov0=C.fov;const TL=48,trails=[-1,1].map(d=>{const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(new Float32Array(TL*6),3));const col=new Float32Array(TL*6),ix=[];for(let i=0;i<TL;i++){const f=Math.pow(1-i/TL,1.5);col.set([f,f*.85,f*.35,f,f*.85,f*.35],i*6);if(i<TL-1){const a=i*2;ix.push(a,a+1,a+2,a+1,a+3,a+2)}}g.setAttribute("color",new THREE.BufferAttribute(col,3));g.setIndex(ix);const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));m.frustumCulled=false;m.visible=false;return{d,m,pts:[]}});
 const streaks=Array.from({length:14},()=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.04,.04,2.6),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.6,depthWrite:false}));m.visible=false;return m});
 let added=0,flLast=0;requestAnimationFrame(function fr(now){requestAnimationFrame(fr);const dt=Math.min(.05,(now-flLast)/1000);flLast=now;if(!added){added=1;for(const t of trails)S.add(t.m);S.add(...streaks)}
 const on=flying&&!cine,y=P.rotation.y,fx=Math.sin(y),fz=Math.cos(y),p=P.position,h=H(p.x,p.z)+p.y;
@@ -851,6 +851,9 @@ for(const t of trails){if(!on){t.pts.length=0;t.m.visible=false;continue}for(con
 for(const m of streaks){if(!on||fv<.25){m.visible=false;continue}const u=m.userData;if(!m.visible||(u.z-=(30+70*fv)*dt)<-14){u.x=(Math.random()-.5)*18;u.y=Math.random()*7-1;u.z=8+Math.random()*14}m.visible=true;m.position.set(p.x+fz*u.x+fx*u.z,h+u.y,p.z-fx*u.x+fz*u.z);m.rotation.y=y}
 if(on&&Date.now()-flyT>300){P.rotation.order="YXZ";P.rotation.x+=(.15+fv*1.05-climb*.6-P.rotation.x)*.12;leaned=1}else if(leaned){P.rotation.x=0;leaned=0}});
 // sóng đáp đất: nhiều vòng lan rộng + bụi
+// nút giữ để bay lên, hạ xuống
+{const btns=[["▲",1,"38%"],["▼",-1,"56%"]].map(([t,d,top])=>{const b=document.createElement("button");b.textContent=t;b.style.cssText="position:fixed;right:170px;top:"+top+";z-index:6;width:40px;height:40px;border-radius:50%;border:2px solid #ffd60a;background:#0008;color:#fff;font-size:18px;touch-action:none;display:none";
+b.onpointerdown=e=>{e.stopPropagation();lift=d};b.onpointerup=b.onpointercancel=b.onpointerleave=()=>lift=0;document.body.append(b);return b});setInterval(()=>{const on=flying&&!cine;if(!on)lift=0;for(const b of btns)b.style.display=on?"block":"none"},200)}
 window.landFx=big=>{const p=P.position;ring(p,big?7:2.5,0xffffff);if(!big)return;setTimeout(()=>ring(p,10,0x9fd8ff),90);setTimeout(()=>ring(p,13,0xffffff),200);burst(p,0xd9c9a3,22);shk=.5;sfx("boom")};
 const canFly=()=>held==2&&D.use==0&&!deadT&&!ride&&Object.keys(D.books).length>0;
 function toggleFly(){if(cine||act||!canFly())return;if(!flying&&en<10)return say("Hết năng lượng");flying=!flying;sfx("whoosh");if(flying){flyT=Date.now();flAlt=0;fv=0;ring(P.position,3,0xffe066);burst(P.position,0xffe066,16)}else{vy=-30;window.fromFly=1}}
@@ -968,7 +971,7 @@ if(act)act.light?act.light(dt):uppercut(dt);else{
 if(l>.1){const s=7.25*race()[5]*(awake>0?aw_()[2]:1)*(ride==2?6:ride?1.7:flying?1.8+5*fv:running?2:1)*dt/Math.max(1,l),dx=(x*Math.cos(yaw)+y*Math.sin(yaw))*s,dz=(y*Math.cos(yaw)-x*Math.sin(yaw))*s;
 const can=(x,z)=>!deadT&&(ride==1?isSea(x,z):land(x,z))&&(!wall(x,z)||wall(P.position.x,P.position.z));if(can(P.position.x+dx,P.position.z))P.position.x+=dx;if(can(P.position.x,P.position.z+dz))P.position.z+=dz;window.MV?MV.face(dx,dz):P.rotation.y=Math.atan2(dx,dz)}
 if(flying){vy=0;const q=P.position,g=H(q.x,q.z),mv=l>.1;fv=mv?Math.min(1,fv+dt/1.8):Math.max(0,fv-dt/.7);
-if(Date.now()-flyT>300){const look=.45-pitch;climb=mv&&Math.abs(look)>.2?Math.max(-1,Math.min(1,(look-Math.sign(look)*.2)*1.3)):0;if(!flAlt)flAlt=g+q.y+8;flAlt=Math.max(g+3,Math.min(g+90,flAlt+climb*(12+28*fv)*dt));q.y+=(flAlt-g-q.y)*Math.min(1,dt*5)}}else{vy-=25*dt;const f=window.roofAt?roofAt():0,y0=P.position.y,fl=window.fl=f&&y0>=f-1.2?f:0;P.position.y=Math.max(fl,y0+vy*dt);if(fl&&P.position.y==fl&&vy<0)vy=0}swing=Math.max(0,swing-dt);
+if(Date.now()-flyT>300){const look=.45-pitch;climb=lift||(mv&&Math.abs(look)>.35?Math.max(-1,Math.min(1,(look-Math.sign(look)*.35)*1.5)):0);if(!flAlt){flY=g+q.y;flAlt=g+q.y+8}flAlt=Math.max(g+3,Math.min(200,flAlt+climb*(22+25*fv)*dt));flY=Math.max(g+2,flY+(flAlt-flY)*Math.min(1,dt*5));q.y=flY-g}}else{vy-=25*dt;const f=window.roofAt?roofAt():0,y0=P.position.y,fl=window.fl=f&&y0>=f-1.2?f:0;P.position.y=Math.max(fl,y0+vy*dt);if(fl&&P.position.y==fl&&vy<0)vy=0}swing=Math.max(0,swing-dt);
 let q=IDLE;
 if(flying&&!swing)q=Date.now()-flyT<300?{y:-.7,chest:[.6],sL:[.6,0,.9],sR:[.6,0,-.9],lL:[-1.3],lR:[-1.3],kL:[2],kR:[2]}:l>.1?{chest:[.1],neck:[-.7],sL:[.5,0,.45],sR:[.5,0,-.45],lL:[.1],lR:[.35],kR:[.5]}:{y:Math.sin(t*3)*.08,sL:[0,0,.7],sR:[0,0,-.7],lL:[-.3],kL:[.6]};
 else if(swing)q=combo%3==0?KR:combo%3==1?PR:PL;
@@ -2262,7 +2265,7 @@ function dust(n,power){
 const dustRing=n=>dust(n,1.8);
 // đếm khung hình; máy đuối thì tự hạ độ nét để giữ gần 60
 const meter=document.createElement("div");meter.style.cssText="position:fixed;left:50%;top:calc(2px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:3;pointer-events:none;color:#fff;font:bold 11px system-ui;text-shadow:0 0 3px #000";document.body.append(meter);
-let fn=0,ft=0;function fpsTick(dt){fn++;ft+=dt;if(ft<1.5)return;const f=fn/ft;fn=ft=0;meter.textContent=Math.round(f)+" FPS";
+let fn=0,ft=performance.now();function fpsTick(){fn++;const t=performance.now(),el=(t-ft)/1000;if(el<1.5)return;const f=fn/el;fn=0;ft=t;meter.textContent=Math.round(f)+" FPS";
 }
 function speedLine(){
   const f=fwd(),side=(R()<.5?-1:1)*(.9+R()*1.3),a=new V(P.position.x+f.z*side,H(P.position.x,P.position.z)+P.position.y+.4+R()*2.4,P.position.z-f.x*side);
@@ -2734,6 +2737,8 @@ animation:fxspin 4s linear infinite,fxtw .7s ease-in-out infinite alternate}
 @keyframes fxspin{to{transform:rotate(360deg)}}
 @keyframes fxtw{from{opacity:.45;filter:brightness(1)}to{opacity:1;filter:brightness(1.6)}}
 </style>
+<style>@media (max-height:420px){#quest{font-size:10px!important;line-height:1.3!important;padding:5px 7px!important}}</style>
+<style>#acts button.sk{align-content:center;justify-items:center;gap:0}</style>
 <script id="layout">
 // Bố cục chiêu dạng vòng cung quanh nút đánh, dùng chung cho mọi vũ khí và sách
 {const box=document.getElementById("acts");
@@ -2753,13 +2758,18 @@ const list=[...main,...on.filter(x=>!main.includes(x))];
 const W=innerWidth,Ht=innerHeight,bot=innerHeight>500?74:8;
 const bar=document.getElementById("bar")?.getBoundingClientRect(),barR=bar&&bar.width?bar.right:W/2;
 // Lướt nằm riêng trên đỉnh cột phải, ngay dưới bảng nhiệm vụ
-const dash=list.find(x=>x.id=="dash");if(dash)list.splice(list.indexOf(dash),1);
+let dash=list.find(x=>x.id=="dash");
 let s=Math.max(40,Math.min(52,Math.floor((Ht-bot-66)/4)-4)),slots;
+// màn hình thấp: Lướt xuống chung lưới để không đè lên ô nhiệm vụ
+const qb=document.getElementById("quest").getBoundingClientRect().bottom;
+if(dash)list.splice(list.indexOf(dash),1);
 for(;;s-=2){const rows=3;
 for(let cols=3;cols<=5;cols++){slots=[];for(let r=0;r<rows;r++){const x0=r?0:82,n=r?cols:Math.max(0,Math.min(cols,Math.floor((W-8-x0-barR)/(s+4))));for(let c=0;c<n;c++)slots.push([x0+c*(s+4),r*(s+4)])}
+// chừa chỗ cho nút Lướt ở góc phải, ngay dưới ô nhiệm vụ
+if(dash)slots=slots.filter(([x,y])=>x>=s+4||Ht-(bot+y+s)>=qb+s+5);
 if(slots.length>=list.length&&cols*(s+4)<=W-145)break}
 if(slots.length>=list.length||s<=40)break}
-if(dash)set(dash,{position:"fixed","pointer-events":"auto",left:"auto",top:"auto",right:"8px",bottom:bot+3*(s+4)+"px",width:s+"px",height:s+"px",margin:"0",transform:"none","font-size":"10px"});
+if(dash)set(dash,{position:"fixed","pointer-events":"auto",left:"auto",top:"auto",right:"8px",bottom:Math.round(Ht-qb-3-s)+"px",width:s+"px",height:s+"px",margin:"0",transform:"none","font-size":"10px"});
 list.forEach((x,i)=>{const q=slots[i]||[(i%3)*(s+4),(3+Math.floor((i-slots.length)/3))*(s+4)];set(x,{position:"fixed","pointer-events":"auto",left:"auto",top:"auto",right:8+q[0]+"px",bottom:bot+q[1]+"px",width:s+"px",height:s+"px",margin:"0",transform:"none","font-size":s<50?"9px":"10px"})});
 try{const OWN={"Thần Trảm":"#ffd23f","Loạn Trảm":"#ff7a1f","Bạch Lôi":"#c77dff","Lam Nguyệt":"#4f7bff","Phong Cầu":"#4dff6a"};
 const base=window.bladeOn?"#ffe27a":held==2&&Object.keys(D.books).length?BOOKS[D.use][2]:held==1?"#ff9f43":null;
@@ -4115,7 +4125,7 @@ const c=cv.getContext("2d"),W=2950,px=v=>(v+W)/(2*W)*600,base=document.createEle
 {const b=base.getContext("2d");b.fillStyle="#1597c9";b.fillRect(0,0,600,600);b.fillStyle="#68aa1f";for(let x=0;x<600;x+=5)for(let y=0;y<600;y+=5)if(land(x/600*2*W-W,y/600*2*W-W))b.fillRect(x,y,5,5);
 for(const[n,x,z,col]of window.REGIONS){b.fillStyle="#"+col.toString(16).padStart(6,"0");b.beginPath();b.arc(px(x),px(z),window.RR/W*300,0,7);b.fill()}
 b.strokeStyle="#c9a26b";b.lineWidth=4;for(const[n,x,z]of window.REGIONS){b.beginPath();b.moveTo(px(0),px(0));b.lineTo(px(x/Math.hypot(x,z)*146),px(z/Math.hypot(x,z)*146));b.stroke()}}
-let way=null;const beam=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,160,8,1,true),new THREE.MeshBasicMaterial({color:0xffd60a,transparent:true,opacity:.55,side:2,fog:false,depthWrite:false}));beam.visible=false;S.add(beam);const pin=window.tag("📍","#fff",0,14);pin.material.fog=false;pin.visible=false;S.add(pin);
+let way=null;window.setWay=(x,z)=>{way=[x,z]};const beam=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,160,8,1,true),new THREE.MeshBasicMaterial({color:0xffd60a,transparent:true,opacity:.55,side:2,fog:false,depthWrite:false}));beam.visible=false;S.add(beam);const pin=window.tag("📍","#fff",0,14);pin.material.fog=false;pin.visible=false;S.add(pin);
 const tip=mk("top:100px;left:50%;transform:translateX(-50%);pointer-events:none","");
 const draw=()=>{c.drawImage(base,0,0);c.font="bold 13px system-ui";c.textAlign="center";c.lineWidth=3;c.strokeStyle="#000";
 const lb=(t,x,z)=>{c.fillStyle="#fff";c.beginPath();c.arc(px(x),px(z),4,0,7);c.fill();c.strokeText(t,px(x),px(z)-7);c.fillText(t,px(x),px(z)-7)};
@@ -4298,4 +4308,38 @@ setTimeout(()=>{const cells={};for(const[o,k]of snap)if(o.parent==S&&ok(o)&&key(
 <script>
 // chỉ hiện NPC ở gần
 setInterval(()=>{for(const n of NPCS){const far=Math.hypot(n.position.x-P.position.x,n.position.z-P.position.z)>60;if(far&&n.visible){n.visible=false;n.userData.an=1}else if(!far&&n.userData.an){n.visible=true;n.userData.an=0}}},300);
+</script>
+
+<script>
+// ==== Cốt truyện: Sách Ánh Sáng, mở theo mốc cấp 1→200 ====
+{const BOSS=["Lợn Rừng Chúa","Sói Đá Đầu Đàn","Bóng Quỷ Canh Hang","Hộ Vệ Lửa","Thủ Lĩnh Bóng Đêm","Kẻ Nuốt Sách","Tướng Quỷ","Ma Thú Cổ","Chiến Binh Sa Ngã","Vệ Thần Đen","Long Vệ","Đại Tướng Hắc Ám","Cánh Tay Chúa Quỷ","Chúa Quỷ Tái Sinh"];
+const NEED=8,st=()=>D.story||(D.story={c:0,k:0,acc:-1}),N=BOSS.length;
+const pool=Z.map((z,i)=>i).filter(i=>PITS[i]&&Math.abs(PITS[i][0][0])<9000&&!/^Boss |Rồng|Gấu/.test(Z[i][0]));
+const CH=BOSS.map((name,c)=>{const req=c?c*15:1,band=pool.filter(i=>Z[i][4]>=req&&Z[i][4]<req+15).sort((a,b)=>Z[a][4]-Z[b][4]),low=pool.filter(i=>Z[i][4]<req+15).sort((a,b)=>Z[b][4]-Z[a][4]);const zi=band.length?band[0]:low[0];return{name,req,zi,area:Z[zi][0]}});
+const ds=CH.map((ch,c)=>{const col=["#c97b3a","#70e000","#ff6b1a","#90e0ef","#c1121f","#b388ff","#ffd60a"][c%7],n=parseInt(col.slice(1),16),zi=Z.length,[x,z]=PITS[ch.zi][0];
+Z.push([ch.name,0,n,ch.name,ch.req+5,Z[ch.zi][5]*25,Math.round(Z[ch.zi][6]*1.3),n]);PITS.push([[x,z]]);
+const g=human(n,n);g.scale.setScalar(3);g.add(window.tag("👑 "+ch.name,col,4,3));const home=new V(x,0,z);g.position.copy(home);g.visible=false;S.add(g);
+const bar=box(g,1.6,.14,.05,0xff0000,0,3.4),e={g,z:zi,home,bar,hp:Z[zi][5],cd:0,dead:1e9,vb:1};E.push(e);return{e,live:false}});
+const chief=NPCS.find(n=>/^Trưởng làng Bình/.test(n.userData.nm));chief.position.x=7;chief.position.z=22;chief.rotation.y=Math.atan2(SPAWN[0]-7,SPAWN[1]-22);
+const taken=s=>s.acc===s.c,dist=h=>Math.round(Math.hypot(P.position.x-h.x,P.position.z-h.z)/10)*10;
+window.storyLine=()=>{const s=st();if(s.c>=N)return"📖 Sách Ánh Sáng đã hoàn chỉnh";const ch=CH[s.c];if(!taken(s))return D.lv<ch.req?"📖 Cần cấp "+ch.req+" để nhận chương "+(s.c+1):"📖 Gặp Trưởng làng Bình";return s.k<NEED?"📖 Hạ quái ở "+ch.area+" "+s.k+"/"+NEED:"📖 "+ch.name+" · "+dist(ds[s.c].e.home)+"m"};
+const target=()=>{if(D.q&&PITS[D.q.z])return PITS[D.q.z][0];const s=st();if(s.c>=N)return null;if(!taken(s))return[chief.position.x,chief.position.z];if(s.k<NEED)return PITS[CH[s.c].zi][0];const h=ds[s.c].e.home;return[h.x,h.z]};
+const mark=()=>{const t=target();if(!t||!window.setWay)return;window.setWay(...t);say("Đã đánh dấu nơi làm nhiệm vụ")};
+$("quest").style.pointerEvents="auto";$("quest").onclick=mark;
+// khung chat giống các NPC khác
+const panel=()=>{const s=st(),ch=CH[s.c];let text,btn="";
+if(!ch)text="Sách Ánh Sáng đã nguyên vẹn. Con đã cứu cả vùng đất này!";
+else if(taken(s))text=s.k<NEED?`Con hãy đến ${ch.area}, hạ ${NEED-s.k} quái nữa để ${ch.name} lộ diện.`:`${ch.name} đã xuất hiện ở ${ch.area}. Lấy lại trang sách đi con!`;
+else if(D.lv<ch.req)text=`Con vẫn chưa được đâu. Trang tiếp theo ở ${ch.area}, con phải đạt cấp ${ch.req} (hiện cấp ${D.lv}). Cứ luyện thêm rồi quay lại.`;
+else{text=s.c?`Giỏi lắm! Ta cảm nhận được trang thứ ${s.c+1} ở ${ch.area}. ${ch.name} đang giữ nó.`:`Đêm qua Chúa Quỷ đã xé nát Sách Ánh Sáng! Trang đầu tiên bị lũ quái ở ${ch.area} tha đi.`;btn=`<button data-s="ok">Nhận chương ${s.c+1} (cấp ${ch.req}+)</button>`}
+$("qm").innerHTML=hd("Trưởng làng Bình")+`<p>${text}</p><p>Trang đã tìm: ${Math.min(s.c,N)}/${N}</p>${btn}<button data-s="side">Nhiệm vụ săn quái</button>`;pop("qm",1)};
+$("qm").addEventListener("click",e=>{const k=e.target.dataset.s;if(!k)return;if(k=="side"){qmenu();return}const s=st();if(!CH[s.c]||D.lv<CH[s.c].req)return;s.acc=s.c;s.k=0;pop("qm",0);save();hud();mark()});
+const talk=$("npc").onclick;$("npc").onclick=e=>{if(near===chief)return panel();talk&&talk(e)};
+if(typeof nclick=="function"){const n0=nclick;nclick=()=>{if(near===chief)return panel();n0()}}
+const prev=window.onKill;window.onKill=(...a)=>{prev&&prev(...a);const s=st();if(taken(s)&&CH[s.c]&&a[0]==CH[s.c].zi&&s.k<NEED){s.k++;if(s.k==NEED){say(CH[s.c].name+" đã xuất hiện!");sfx("lvup");mark()}save();hud()}};
+let shown="";setInterval(()=>{if($("start").style.display!="none"||window.paused)return;const s=st(),t=window.storyLine();if(t!==shown){shown=t;hud()}
+if(!CH[s.c]||!taken(s))return;const b=ds[s.c],h=b.e.home,far=Math.hypot(P.position.x-h.x,P.position.z-h.z);
+if(b.live&&b.e.dead){b.live=false;b.e.dead=1e9;b.e.g.visible=false;s.c++;s.k=0;D.gold+=5000*s.c;D.pg=(D.pg|0)+10;sfx("win");say("Thu được trang sách "+s.c+"/"+N+"! Về gặp Trưởng làng");hud();save();return}
+if(b.live&&far>160){b.live=false;b.e.dead=1e9;b.e.g.visible=false}
+if(!b.live&&s.k>=NEED&&far<60&&!deadT){b.live=true;b.e.dead=0;b.e.hp=Z[b.e.z][5];b.e.bar.scale.x=1;b.e.g.position.copy(h);b.e.g.visible=true;burst(b.e.g.position,0xffd60a,40);sfx("boom")}},400)}
 </script>
